@@ -26,7 +26,10 @@ export function EditProjectDetails({ project, compact = false }: { project: Proj
       if (!auth.user) return false;
       const { data, error } = await supabase.rpc('can_manage_project', { _user_id: auth.user.id, _project_id: project.id });
       if (error) throw error;
-      return data === true;
+      if (data === true) return true;
+      const mgmt = await supabase.rpc('is_active_management', { _user_id: auth.user.id });
+      if (mgmt.error) throw mgmt.error;
+      return mgmt.data === true;
     },
   });
   const save = useMutation({

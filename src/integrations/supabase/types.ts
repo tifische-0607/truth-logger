@@ -8165,6 +8165,7 @@ export type Database = {
         Args: { path: string; write_access: boolean }
         Returns: boolean
       }
+      is_active_management: { Args: { _user_id: string }; Returns: boolean }
       is_investigator: { Args: { _user_id: string }; Returns: boolean }
       library_actor_kind: { Args: { u: string }; Returns: string }
       library_can_read: {

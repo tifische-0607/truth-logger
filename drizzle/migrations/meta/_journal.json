@@ -456,6 +456,13 @@
       "when": 1796537964910,
       "tag": "0064_management_creates_clients_projects",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796538047785,
+      "tag": "0065_management_edits_engagement_details",
+      "breakpoints": true
     }
   ]
 }
