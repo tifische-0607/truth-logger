@@ -192,12 +192,14 @@ function TeamPage() {
                       {m.email} ·{" "}
                       {isOwnerRow
                         ? "Owner"
-                        : isAnalyst
-                          ? "Investigator"
-                          : m.roles.includes('management') ? 'FA Management · Read only' : m.roles.includes('curator') ? 'Curator' : "No access to case data"}
+                        : isAnalyst && m.roles.includes('management')
+                          ? "FA Management · Investigator"
+                          : isAnalyst
+                            ? "Investigator"
+                            : m.roles.includes('management') ? 'FA Management · Read only' : m.roles.includes('curator') ? 'Curator' : "No access to case data"}
                     </p>
                   </div>
-                  {isOwner && !isOwnerRow && !m.roles.includes('management') && (
+                  {isOwner && !isOwnerRow && (
                     <Button
                       variant={isAnalyst ? "outline" : "default"}
                       size="lg"
