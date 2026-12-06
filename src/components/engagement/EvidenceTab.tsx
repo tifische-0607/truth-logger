@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { ItemDetailsDialog } from "@/components/engagement/RecordedDetailsDialogs";
 import {
   AreaIn,
   Chip,
@@ -136,6 +137,7 @@ function FlaggedRow({ ws, cand }: { ws: Workspace; cand: Candidate }) {
   const tier = ws.tiers.get(cand.id);
   const caps = ws.captures.filter((c) => c.project_item_id === cand.id);
   const [open, setOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [pick, setPick] = useState<string>(tier?.tier ?? "BROWSER_DOM_ONLY");
   const setTier = useDbAction(
     ws,
@@ -194,6 +196,11 @@ function FlaggedRow({ ws, cand }: { ws: Workspace; cand: Candidate }) {
       </td>
       <td className="px-3 py-3">
         <div className="flex flex-wrap justify-end gap-1.5">
+          {ws.canEdit("owner", "engagement_lead") ? (
+            <Button size="sm" variant="ghost" onClick={() => setEditOpen(true)}>
+              Edit details
+            </Button>
+          ) : null}
           {ws.canEdit("owner", "evidence_officer") && !blocked ? (
             <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
               Record capture
@@ -226,6 +233,7 @@ function FlaggedRow({ ws, cand }: { ws: Workspace; cand: Candidate }) {
           ) : null}
         </div>
         <CaptureDialog ws={ws} cand={cand} open={open} onOpenChange={setOpen} />
+        <ItemDetailsDialog ws={ws} cand={cand} open={editOpen} onOpenChange={setEditOpen} />
       </td>
     </tr>
   );

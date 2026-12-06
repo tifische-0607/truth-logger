@@ -3,6 +3,10 @@ import { useState } from "react";
 import { House, Plus } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import {
+  CaseNoteDialog,
+  ItemDetailsDialog,
+} from "@/components/engagement/RecordedDetailsDialogs";
 import type { TablesInsert } from "@/integrations/supabase/types";
 import {
   AreaIn,
@@ -238,6 +242,7 @@ function DecideDialog({
 
 function CandidateRow({ ws, cand }: { ws: Workspace; cand: Candidate }) {
   const [open, setOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const d = ws.decisions.get(cand.id);
   const g3 = ws.gateAt("G3", cand.cycleNo);
   const canRead = ws.has("owner", "lead_analyst", "analyst");
@@ -363,6 +368,11 @@ function CandidateRow({ ws, cand }: { ws: Workspace; cand: Candidate }) {
               </Button>
             </>
           ) : null}
+          {ws.canEdit("owner", "engagement_lead") && !cand.voided ? (
+            <Button size="sm" variant="ghost" onClick={() => setEditOpen(true)}>
+              Edit details
+            </Button>
+          ) : null}
           {!cand.voided &&
           !d &&
           ws.has(
@@ -379,6 +389,7 @@ function CandidateRow({ ws, cand }: { ws: Workspace; cand: Candidate }) {
           ) : null}
         </div>
         <DecideDialog ws={ws} cand={cand} open={open} onOpenChange={setOpen} />
+        <ItemDetailsDialog ws={ws} cand={cand} open={editOpen} onOpenChange={setEditOpen} />
       </td>
     </tr>
   );
@@ -389,6 +400,7 @@ export function ReadingTab({ ws }: { ws: Workspace }) {
   const [caseToLink, setCaseToLink] = useState("");
   const [showPool, setShowPool] = useState(false);
   const [tag, setTag] = useState("");
+  const [noteFor, setNoteFor] = useState("");
   const g1 = !!ws.gateAt("G1");
   const ready = !!ws.gateAt("G2") && !ws.project.design_stale;
   const liveCases = ws.cases.filter((c) => !c.voided_at);
@@ -538,6 +550,11 @@ export function ReadingTab({ ws }: { ws: Workspace }) {
                   {cs.voided_at ? " · void" : ""}
                 </span>
               </Link>
+              {!cs.voided_at && ws.canEdit("owner", "engagement_lead") ? (
+                <Button variant="ghost" size="sm" onClick={() => setNoteFor(cs.case_id)}>
+                  Edit note
+                </Button>
+              ) : null}
               {!cs.voided_at && ws.has("owner", "engagement_lead", "lead_analyst") ? (
                 <Button variant="ghost" size="sm" onClick={() => voidCase.mutate(cs.case_id)}>
                   Void link
@@ -549,6 +566,16 @@ export function ReadingTab({ ws }: { ws: Workspace }) {
             <li className="text-muted-foreground py-2 text-sm">None linked.</li>
           ) : null}
         </ul>
+        {noteFor && ws.cases.some((c) => c.case_id === noteFor) ? (
+          <CaseNoteDialog
+            ws={ws}
+            cs={ws.cases.find((c) => c.case_id === noteFor)!}
+            open
+            onOpenChange={(v) => {
+              if (!v) setNoteFor("");
+            }}
+          />
+        ) : null}
         {g1 && ws.canEdit("owner", "engagement_lead", "lead_analyst", "collection_operator") ? (
           <div className="mt-4 flex flex-wrap gap-2">
             <select

@@ -505,6 +505,13 @@
       "when": 1796539694407,
       "tag": "0071_management_can_hold_operational_fa_role",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796539877555,
+      "tag": "0072_admins_and_leads_edit_recorded_details",
+      "breakpoints": true
     }
   ]
 }

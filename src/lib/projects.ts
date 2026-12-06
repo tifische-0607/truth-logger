@@ -497,6 +497,7 @@ export type Candidate = {
   matchedTerms: string[];
   sourceLine: string | null;
   chunkNo: number | null;
+  note: string | null;
   voided: boolean;
   voidNote: string | null;
   artefacts: CloudArtefact[];
@@ -588,6 +589,7 @@ export function cloudToCandidate(r: CloudItemRow, link: Tables<"project_items"> 
     matchedTerms: link?.matched_terms ?? [],
     sourceLine: link?.source_line ?? null,
     chunkNo: link?.chunk_no ?? null,
+    note: link?.note ?? null,
     voided: !!link?.voided_at,
     voidNote: link?.void_note ?? null,
     artefacts: r.artefacts ?? [],
@@ -616,6 +618,7 @@ export function homeToCandidate(r: EvidenceRef, link: Tables<"project_items"> | 
     matchedTerms: link?.matched_terms ?? [],
     sourceLine: link?.source_line ?? null,
     chunkNo: link?.chunk_no ?? null,
+    note: link?.note ?? null,
     voided: !!link?.voided_at,
     voidNote: link?.void_note ?? null,
     artefacts: [],
