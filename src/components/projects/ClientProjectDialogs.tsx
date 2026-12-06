@@ -262,7 +262,7 @@ export function NewProjectDialog({
         <DialogHeader>
           <DialogTitle>New project</DialogTitle>
           <DialogDescription>
-            You become its lead. Next you write the brief and criteria, then link evidence.
+            The configured default engagement lead is assigned automatically.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">

@@ -1565,6 +1565,36 @@ export type Database = {
           },
         ]
       }
+      engagement_defaults: {
+        Row: {
+          lead_user_id: string | null
+          singleton: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          lead_user_id?: string | null
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          lead_user_id?: string | null
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "engagement_defaults_lead_user_id_fkey"
+            columns: ["lead_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       evidence_move_freeze_log: {
         Row: {
           actor: string | null
@@ -7940,6 +7970,10 @@ export type Database = {
         Returns: undefined
       }
       design_ready: { Args: { _project: string }; Returns: boolean }
+      engagement_set_default_lead: {
+        Args: { _fill_existing?: boolean; _user: string }
+        Returns: Json
+      }
       evidence_move_frozen: {
         Args: Record<PropertyKey, never>
         Returns: boolean
