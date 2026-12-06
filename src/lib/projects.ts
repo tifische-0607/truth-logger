@@ -799,7 +799,8 @@ export function useProjectWorkspace(projectId: string) {
         me,
         role: myRole,
         canManage: myRole === "owner" || myRole === "engagement_lead",
-        has: (...roles: string[]) => roles.some((r) => memberRoles.has(r)),
+        // Active Management may update phase details (database-enforced); approvals stay blocked by the database.
+        has: (...roles: string[]) => roles.some((r) => memberRoles.has(r)) || (myRole === "management" && roles.includes("engagement_lead")),
         gates: gateRows,
         gateAt: (g, cycle = 0, output = null) =>
           gateRows.find(
