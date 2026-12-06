@@ -463,6 +463,20 @@
       "when": 1796538047785,
       "tag": "0065_management_edits_engagement_details",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796538730848,
+      "tag": "0066_management_edits_client_details_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796538769130,
+      "tag": "0067_management_lists_client_accounts",
+      "breakpoints": true
     }
   ]
 }
