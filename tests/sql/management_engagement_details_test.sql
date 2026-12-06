@@ -140,3 +140,20 @@ SELECT NOT EXISTS (
     WHERE c.relname = r.t AND p.proname = 'block_mutation' AND (t.tgtype & 16) <> 0
   )
 ) AS versioned_sections_stay_append_only;
+
+-- 0073: the older void-only guards must explicitly admit the new detail edits.
+SELECT pg_get_functiondef('public.project_case_check()'::regprocedure)
+  ILIKE '%public.can_edit_engagement_details(auth.uid(), NEW.project_id)%'
+  AND pg_get_functiondef('public.project_case_check()'::regprocedure)
+  ILIKE '%to_jsonb(NEW) - ''note''%'
+  AND pg_get_functiondef('public.project_case_check()'::regprocedure)
+  ILIKE '%Voiding a case link needs a note%'
+  AS case_guard_allows_note_only_and_retains_void_rule;
+
+SELECT pg_get_functiondef('public.project_item_check()'::regprocedure)
+  ILIKE '%public.can_edit_engagement_details(auth.uid(), NEW.project_id)%'
+  AND pg_get_functiondef('public.project_item_check()'::regprocedure)
+  ILIKE '%- ''screen_score'' - ''matched_terms'' - ''source_line'' - ''chunk_no'' - ''note''%'
+  AND pg_get_functiondef('public.project_item_check()'::regprocedure)
+  ILIKE '%Voiding a candidate needs a note%'
+  AS item_guard_allows_screening_details_only_and_retains_void_rule;

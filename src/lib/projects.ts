@@ -664,7 +664,7 @@ export function useProjectWorkspace(projectId: string) {
         events,
         role,
         inForce,
-        meRes,
+        globalRoles,
       ] = await Promise.all([
         supabase.from("projects").select("*, clients(*)").eq("id", pid).maybeSingle(),
         eq(supabase.from("project_members").select("*")),
@@ -707,7 +707,7 @@ export function useProjectWorkspace(projectId: string) {
           .limit(300),
         supabase.rpc("project_role", { _user_id: uid, _project_id: pid }),
         supabase.rpc("project_current_brief_id", { _project: pid }),
-        supabase.auth.getUser(),
+        supabase.from("user_roles").select("role").eq("user_id", uid),
       ]);
       for (const r of [
         project,
@@ -735,11 +735,11 @@ export function useProjectWorkspace(projectId: string) {
         entries,
         closeouts,
         events,
+        globalRoles,
       ]) {
         if (r.error) throw r.error;
       }
       if (!project.data) throw new Error("Engagement not found, or you are not on its team.");
-      void meRes;
 
       const linkRows = links.data ?? [];
       const cloudIds = linkRows.filter((l) => l.item_id).map((l) => l.item_id as string);
@@ -787,19 +787,25 @@ export function useProjectWorkspace(projectId: string) {
       );
       const myRole = (role.data as string | null) ?? null;
       const myMember = (members.data ?? []).find((m) => m.user_id === uid)?.role ?? null;
+      const globalRoleNames = (globalRoles.data ?? []).map((r) => r.role as string);
       const proj = project.data as unknown as Project & { clients: Client | null };
       const { clients: client, ...projectRow } = proj;
       const gateRows = gates.data ?? [];
       const allBriefs = briefs.data ?? [];
       const g0 = gateRows.find((g) => g.gate === "G0");
       const draft = g0 ? null : (allBriefs[0] ?? null);
-      const memberRoles = new Set([myRole, myMember].filter(Boolean) as string[]);
+      // A person may hold more than one global role (for example Owner + Curator).
+      // The single project_role label remains useful for display, but controls must
+      // follow every database-backed role the person actually holds.
+      const memberRoles = new Set(
+        [myRole, myMember, ...globalRoleNames].filter(Boolean) as string[],
+      );
       const me: Me = {
         uid,
-        isOwner: myRole === "owner",
-        isCurator: myRole === "curator",
-        isManagement: myRole === "management",
-        isInvestigator: !!myRole && myRole !== 'management',
+        isOwner: globalRoleNames.includes("owner"),
+        isCurator: globalRoleNames.includes("curator"),
+        isManagement: globalRoleNames.includes("management"),
+        isInvestigator: globalRoleNames.some((r) => r !== "management"),
         name: names.get(uid) ?? "",
       };
       return {

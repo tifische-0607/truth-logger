@@ -512,6 +512,13 @@
       "when": 1796539877555,
       "tag": "0072_admins_and_leads_edit_recorded_details",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796540211988,
+      "tag": "0073_admins_and_leads_detail_guards",
+      "breakpoints": true
     }
   ]
 }
