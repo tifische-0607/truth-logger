@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { portalIdentity } from '@/lib/portal-access';
 
 import { Button } from "@/components/ui/button";
 import { BaseStrip, BrandLogo, COMPANY, GradientHero } from "@/components/BrandLogo";
@@ -36,6 +39,16 @@ export const Route = createFileRoute("/")({
 });
 
 function LandingPage() {
+  const identity = useQuery({
+    queryKey: ['landing-identity'],
+    queryFn: async () => {
+      const { data } = await supabase.auth.getUser();
+      return data.user ? portalIdentity() : null;
+    },
+    retry: false,
+  });
+  const destination = identity.data && identity.data.kind !== 'none' ? identity.data.destination : '/auth';
+  const entryLabel = destination === '/auth' ? 'Sign in' : 'Open portal';
   return (
     <div className="bg-background text-foreground flex min-h-screen flex-col">
       <GradientHero className="flex-1">
@@ -43,7 +56,7 @@ function LandingPage() {
           <div className="flex items-center justify-between gap-4">
             <BrandLogo variant="reverse" size={36} />
             <Button asChild variant="secondary">
-              <Link to="/auth">Sign in</Link>
+              <Link to={destination}>{entryLabel}</Link>
             </Button>
           </div>
           <div className="mt-20 max-w-3xl sm:mt-28">
@@ -53,8 +66,8 @@ function LandingPage() {
             </p>
             <div className="mt-9">
               <Button asChild size="lg" variant="secondary" className="min-h-12 px-6 text-base">
-                <Link to="/auth">
-                  Sign in
+                <Link to={destination}>
+                  {entryLabel}
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
