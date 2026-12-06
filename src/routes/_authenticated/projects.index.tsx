@@ -24,7 +24,7 @@ function ProjectsPage() {
   const [projectOpen, setProjectOpen] = useState(false);
   const clients = data.data?.clients ?? [];
   const projects = data.data?.projects ?? [];
-  const isOwner = me.data?.isOwner ?? false;
+  const isOwner = (me.data?.isOwner || me.data?.isManagement) ?? false;
 
   return (
     <>

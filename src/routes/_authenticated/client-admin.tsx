@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { NewClientDialog } from '@/components/projects/ClientProjectDialogs';
 import { EditClientDetails } from '@/components/projects/EditClientDetails';
+import { useMe } from '@/lib/projects';
 import { ClientDatabaseDetails } from '@/components/projects/ClientDatabaseDetails';
 import { accessMenuQuery } from '@/lib/access-levels';
 import { clientAdminQuery } from '@/lib/client-administration';
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/_authenticated/client-admin')({ head: () 
 
 function ClientAdministration() {
   const access = useQuery(accessMenuQuery);
+  const me = useMe();
   const clients = useQuery(clientAdminQuery);
   const tiers = useQuery({ queryKey: ['billing-tiers'], queryFn: loadTiers });
   const settings = useQuery({ queryKey: ['billing-settings'], queryFn: loadSettings });
@@ -28,7 +30,7 @@ function ClientAdministration() {
   const rows = (clients.data ?? []).filter(c => `${c.name} ${c.code} ${c.contact_email ?? ''}`.toLowerCase().includes(search.toLowerCase()) && (status === 'all' || c.status === status));
   const error = clients.error ?? tiers.error ?? settings.error;
   return <>
-    <PageHeader title="Client administration" subtitle={`${clients.data?.length ?? '—'} clients`} actions={superadmin ? <Button onClick={() => setNewClient(true)}><Building2 className="size-4" />New client</Button> : undefined} />
+    <PageHeader title="Client administration" subtitle={`${clients.data?.length ?? '—'} clients`} actions={superadmin || (me.data?.isManagement && access.data?.status === 'active') ? <Button onClick={() => setNewClient(true)}><Building2 className="size-4" />New client</Button> : undefined} />
     <div className="mb-6 flex flex-wrap gap-3"><div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-3 size-5 text-muted-foreground" /><Input aria-label="Search clients" className="min-h-11 pl-10" placeholder="Search clients" value={search} onChange={e => setSearch(e.target.value)} /></div><Select value={status} onValueChange={setStatus}><SelectTrigger className="min-h-11 w-40" aria-label="Client status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All statuses</SelectItem><SelectItem value="active">Active</SelectItem><SelectItem value="archived">Archived</SelectItem></SelectContent></Select></div>
     {error ? <p role="alert" className="text-failed-foreground">{errText(error)}</p> : null}
     {clients.isLoading ? <p role="status">Loading clients…</p> : null}

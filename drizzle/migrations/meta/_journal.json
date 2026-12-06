@@ -449,6 +449,13 @@
       "when": 1796537693969,
       "tag": "0063_billing_tiers_read_active_only",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796537964910,
+      "tag": "0064_management_creates_clients_projects",
+      "breakpoints": true
     }
   ]
 }
