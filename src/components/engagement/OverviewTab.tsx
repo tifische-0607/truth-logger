@@ -325,8 +325,8 @@ function CloseoutForm({ ws }: { ws: Workspace }) {
       </div>
     );
   }
-  if (!ws.has("owner", "engagement_lead", "lead_analyst"))
-    return <Locked>The engagement lead or lead analyst records the close-out.</Locked>;
+  if (!ws.canEdit("owner", "engagement_lead", "lead_analyst"))
+    return <Locked>Management, the engagement lead or lead analyst records the close-out.</Locked>;
   return (
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">

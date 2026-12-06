@@ -439,7 +439,7 @@ export function DiscoveryTab({ ws }: { ws: Workspace }) {
             <li className="text-muted-foreground text-sm">No research questions yet.</li>
           ) : null}
         </ul>
-        {ws.has("owner", "engagement_lead", "lead_analyst") ? (
+        {ws.canEdit("owner", "engagement_lead", "lead_analyst") ? (
           <RqForm ws={ws} />
         ) : (
           <Locked>The engagement lead or lead analyst writes the research questions.</Locked>
@@ -494,7 +494,7 @@ export function DiscoveryTab({ ws }: { ws: Workspace }) {
             <li className="text-muted-foreground py-2 text-sm">No interviews recorded.</li>
           ) : null}
         </ul>
-        {ws.has("owner", "engagement_lead") ? (
+        {ws.canEdit("owner", "engagement_lead") ? (
           <InterviewForm ws={ws} />
         ) : (
           <Locked>The engagement lead records interviews.</Locked>
@@ -564,7 +564,7 @@ export function IntakeRegister({ ws }: { ws: Workspace }) {
             <p className="text-muted-foreground py-2 text-sm">Nothing logged.</p>
           ) : null}
         </div>
-        {ws.has("owner", "engagement_lead", "data_steward") ? (
+        {ws.canEdit("owner", "engagement_lead", "data_steward") ? (
           <IntakeForm ws={ws} />
         ) : (
           <Locked>The engagement lead or data steward logs intake items.</Locked>

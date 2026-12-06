@@ -310,7 +310,8 @@ function OutputCard({
   const status = o.status;
   const doc = DOC_KINDS.includes(kind);
   const editable =
-    status === "draft" && ws.has("owner", "engagement_lead", "lead_analyst", "data_steward");
+    status === "draft" && ws.canEdit("owner", "engagement_lead", "lead_analyst", "data_steward");
+  const canChangeQa = ws.has("owner", "engagement_lead", "lead_analyst", "data_steward");
   const released = status === "released";
   const brief = ws.briefs.find((b) => b.id === o.brief_id);
   const record = async (b: Built) => {
@@ -519,8 +520,7 @@ function OutputCard({
           </Button>
         ) : null}
         <span className="flex-1" />
-        {status === "draft" &&
-        ws.has("owner", "engagement_lead", "lead_analyst", "data_steward") ? (
+        {status === "draft" && canChangeQa ? (
           <Button
             className="min-h-10"
             disabled={busy}
@@ -529,7 +529,7 @@ function OutputCard({
             Submit for QA
           </Button>
         ) : null}
-        {status === "qa_review" ? (
+        {status === "qa_review" && canChangeQa ? (
           <>
             <Button
               variant="outline"
@@ -625,7 +625,7 @@ export function ReportsTab({ ws }: { ws: Workspace }) {
           QA its file and hash are fixed. Bundles containing home-vault files stay on the device
           that built them; the hub keeps only the hash.
         </p>
-        {ws.has("owner", "engagement_lead", "lead_analyst", "data_steward") ? (
+        {ws.canEdit("owner", "engagement_lead", "lead_analyst", "data_steward") ? (
           <Button
             className="min-h-11"
             disabled={!ready || !ws.briefInForce}

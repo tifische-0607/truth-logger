@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { gatewayHealth, refFiles, type VaultFile } from "@/lib/home-vault";
 import { sourcesQuery, type EvidenceRef, type Source } from "@/lib/hub";
+import { canEditEngagementDetails, hasEngagementRole } from "@/lib/engagement-permissions";
 
 export type Client = Tables<"clients">;
 export type Project = Tables<"projects">;
@@ -367,7 +368,9 @@ export const roleLabel = (r?: string | null) =>
     ? "Owner"
     : r === "curator"
       ? "Curator"
-      : (ROLES.find((x) => x.id === r)?.label ?? "—");
+      : r === "management"
+        ? "Management"
+        : (ROLES.find((x) => x.id === r)?.label ?? "—");
 
 // ---- who am I ------------------------------------------------------------------------------------------
 export type Me = {
@@ -509,6 +512,9 @@ export type Workspace = {
   me: Me;
   role: string | null;
   canManage: boolean;
+  /** Section details only; never use this for gates, analyst decisions, QA or release. */
+  canEdit: (...roles: string[]) => boolean;
+  /** Exact operational/workflow roles; Management gets no implicit approval authority. */
   has: (...roles: string[]) => boolean;
   gates: Gate[];
   gateAt: (g: GateId, cycle?: number, output?: string | null) => Gate | undefined;
@@ -799,8 +805,9 @@ export function useProjectWorkspace(projectId: string) {
         me,
         role: myRole,
         canManage: myRole === "owner" || myRole === "engagement_lead",
-        // Active Management may update phase details (database-enforced); approvals stay blocked by the database.
-        has: (...roles: string[]) => roles.some((r) => memberRoles.has(r)) || (myRole === "management" && roles.includes("engagement_lead")),
+        canEdit: (...roles: string[]) =>
+          canEditEngagementDetails([...memberRoles], roles),
+        has: (...roles: string[]) => hasEngagementRole([...memberRoles], roles),
         gates: gateRows,
         gateAt: (g, cycle = 0, output = null) =>
           gateRows.find(

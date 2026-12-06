@@ -194,12 +194,12 @@ function FlaggedRow({ ws, cand }: { ws: Workspace; cand: Candidate }) {
       </td>
       <td className="px-3 py-3">
         <div className="flex flex-wrap justify-end gap-1.5">
-          {ws.has("owner", "evidence_officer") && !blocked ? (
+          {ws.canEdit("owner", "evidence_officer") && !blocked ? (
             <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
               Record capture
             </Button>
           ) : null}
-          {ws.has(
+          {ws.canEdit(
             "owner",
             "evidence_officer",
             "data_steward",
@@ -275,7 +275,7 @@ function LoadForm({ ws }: { ws: Workspace }) {
   );
   if (!cycles.length)
     return <Locked>A load report follows a completed read (G3) for a cycle.</Locked>;
-  if (!ws.has("owner", "data_steward"))
+  if (!ws.canEdit("owner", "data_steward"))
     return <Locked>The data steward records the load report.</Locked>;
   return (
     <div className="grid gap-4 sm:grid-cols-2">

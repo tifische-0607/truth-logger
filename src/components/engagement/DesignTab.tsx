@@ -53,11 +53,11 @@ function ScopeSheetForm({ ws }: { ws: Workspace }) {
     },
     "Scope sheet saved",
   );
-  if (!ws.me.isCurator)
+  if (!ws.canEdit("curator"))
     return (
       <Locked>
-        The Curator completes the scope sheet, risk screen and legal note after the brief is signed
-        (G0), then signs G1.
+        Management or the Curator completes the scope sheet, risk screen and legal note after the
+        brief is signed (G0). Only the Curator signs G1.
       </Locked>
     );
   return (
@@ -205,7 +205,7 @@ function DesignSheetForm({ ws }: { ws: Workspace }) {
     "Design sheet saved — the Curator approves it at G2",
   );
   if (!ws.gateAt("G1")) return <Locked>No design before the mandate is confirmed (G1).</Locked>;
-  if (!ws.has("owner", "lead_analyst"))
+  if (!ws.canEdit("owner", "lead_analyst"))
     return <Locked>The lead analyst writes the design sheet from the signed brief.</Locked>;
   return (
     <div className="grid gap-4">
@@ -396,7 +396,7 @@ function TargetForm({ ws }: { ws: Workspace }) {
         Identity resolved: the real account is confirmed (a share link names a post, not the target)
       </label>
       <div className="flex flex-wrap gap-2 sm:col-span-2">
-        {ws.has("owner", "lead_analyst") ? (
+        {ws.canEdit("owner", "lead_analyst") ? (
           <Submit
             pending={save.isPending}
             disabled={!handle.trim()}

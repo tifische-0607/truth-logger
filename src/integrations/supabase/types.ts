@@ -8384,7 +8384,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      project_assign_engagement_lead: {
+        Args: { _project: string; _user: string }
+        Returns: undefined
+      }
       project_current_brief_id: { Args: { _project: string }; Returns: string }
+      project_engagement_lead_candidates: {
+        Args: { _project: string }
+        Returns: Json
+      }
       project_item_case: {
         Args: { _evidence_ref_id: string; _item_id: string; _kind: string }
         Returns: string

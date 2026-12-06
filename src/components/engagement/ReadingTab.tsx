@@ -488,7 +488,7 @@ export function ReadingTab({ ws }: { ws: Workspace }) {
             <span className="text-muted-foreground text-sm">No cycle yet.</span>
           ) : null}
         </div>
-        {ready && ws.has("owner", "engagement_lead", "lead_analyst", "collection_operator") ? (
+        {ready && ws.canEdit("owner", "engagement_lead", "lead_analyst", "collection_operator") ? (
           <div className="mt-4 flex flex-wrap items-end gap-3">
             <TextIn
               label="Time tag (optional)"
@@ -549,7 +549,7 @@ export function ReadingTab({ ws }: { ws: Workspace }) {
             <li className="text-muted-foreground py-2 text-sm">None linked.</li>
           ) : null}
         </ul>
-        {g1 && ws.has("owner", "engagement_lead", "lead_analyst", "collection_operator") ? (
+        {g1 && ws.canEdit("owner", "engagement_lead", "lead_analyst", "collection_operator") ? (
           <div className="mt-4 flex flex-wrap gap-2">
             <select
               aria-label="Case to link"
@@ -614,7 +614,7 @@ export function ReadingTab({ ws }: { ws: Workspace }) {
             ))}
             {open &&
             ready &&
-            ws.has(
+            ws.canEdit(
               "owner",
               "engagement_lead",
               "lead_analyst",

@@ -7,6 +7,7 @@ import { Chip, Section, Submit, useDbAction } from "@/components/engagement/ui";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { ROLES, roleLabel, type MemberRole, type Workspace } from "@/lib/projects";
+import { EngagementLeadAssignment } from "@/components/engagement/EngagementLeadAssignment";
 
 const selectCls = "border-input bg-background min-h-11 rounded-md border px-3 text-sm";
 
@@ -108,6 +109,7 @@ export function TeamTab({ ws }: { ws: Workspace }) {
         </ul>
       </Section>
       <div className="space-y-6 lg:col-span-2">
+        {ws.canManage || ws.me.isManagement ? <EngagementLeadAssignment ws={ws} /> : null}
         {ws.canManage ? (
           <Section
             id="ta-h"

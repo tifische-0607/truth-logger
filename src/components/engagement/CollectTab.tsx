@@ -33,7 +33,7 @@ export function CollectTab({ ws }: { ws: Workspace }) {
   const qc = useQueryClient();
   const isMgmt = ws.me.isManagement;
   const canStart = ws.has(...CAN_START) && !isMgmt;
-  const canDraft = ws.has(...CAN_DRAFT) && !isMgmt;
+  const canDraft = ws.canEdit(...CAN_DRAFT);
 
   const plans = (r.data?.plans ?? []).filter((p) => p.cycle === cycle);
   const plan = plans.find((p) => !["loaded", "stopped", "failed"].includes(p.status)) ?? plans[0] ?? null;
@@ -89,7 +89,7 @@ export function CollectTab({ ws }: { ws: Workspace }) {
       ? `This plan is ${planStatus(plan.status).label.toLowerCase()}`
       : !canStart
         ? isMgmt
-          ? "FA Management cannot plan, start or stop research"
+          ? "FA Management can edit draft parameters but cannot start, pause, resume or stop research"
           : "Only the collection operator, engagement lead or Curator can start research"
         : rd?.block_reason ?? null;
 
@@ -114,7 +114,7 @@ export function CollectTab({ ws }: { ws: Workspace }) {
 
       <RequirementsRegister
         projectId={pid}
-        canEdit={ws.has("owner", "curator", "engagement_lead", "lead_analyst") && !isMgmt}
+        canEdit={ws.canEdit("owner", "curator", "engagement_lead", "lead_analyst")}
         canMark={ws.has("owner", "curator", "engagement_lead") && !isMgmt}
       />
 
@@ -203,7 +203,7 @@ export function CollectTab({ ws }: { ws: Workspace }) {
       ) : null}
 
       <Section id="collect-start" title="Ready to start">
-        {plan ? <FrameworkLink planId={plan.id} linked={(plan as { framework_version_id?: string | null }).framework_version_id ?? null} locked={plan.status !== "draft"} canEdit={canStart} /> : null}
+        {plan ? <FrameworkLink planId={plan.id} linked={(plan as { framework_version_id?: string | null }).framework_version_id ?? null} locked={plan.status !== "draft"} canEdit={canDraft} /> : null}
         <ul className="mb-3">
           <Check ok={!!plan}>A research plan is drafted</Check>
           <Check ok={!!(plan as { framework_version_id?: string | null } | undefined)?.framework_version_id}>A framework version is linked</Check>
@@ -241,7 +241,7 @@ export function CollectTab({ ws }: { ws: Workspace }) {
           <li><span className="font-semibold">Collection device:</span> claims jobs, posts captures with SHA-256, reports vault writes and status. Only it can write capture events.</li>
           <li><span className="font-semibold">Evidence officer:</span> second-person check (not the capturer) and evidence tier.</li>
           <li><span className="font-semibold">Data steward:</span> records the reconciled load that opens Reading.</li>
-          <li><span className="font-semibold">FA Management:</span> read only; cannot start or stop research.</li>
+          <li><span className="font-semibold">FA Management:</span> edits requirements and draft plan parameters; cannot mark the register complete or start, pause, resume or stop research.</li>
         </ul>
       </Section>
 

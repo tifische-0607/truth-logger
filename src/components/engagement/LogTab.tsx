@@ -29,6 +29,7 @@ const LABEL: Record<string, string> = {
   "targets:insert": "Target register",
   "closeouts:insert": "Close-out",
   "members:insert": "Member added",
+  "members:update": "Team role changed",
   "members:delete": "Member removed",
   "projects:insert": "Engagement created",
   "projects:update": "Status changed",

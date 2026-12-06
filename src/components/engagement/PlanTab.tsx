@@ -272,7 +272,7 @@ function ScenarioForm({ ws }: { ws: Workspace }) {
         <Submit
           pending={save.isPending}
           disabled={
-            !ws.has("owner", "engagement_lead") ||
+            !ws.canEdit("owner", "engagement_lead") ||
             !f.name.trim() ||
             !f.threshold.trim() ||
             !opts.some((o) => o.action.trim()) ||
@@ -432,7 +432,7 @@ function MeasureForm({ ws }: { ws: Workspace }) {
         <Submit
           pending={save.isPending}
           disabled={
-            !ws.has("owner", "engagement_lead") ||
+            !ws.canEdit("owner", "engagement_lead") ||
             !f.measure.trim() ||
             (afterG0 && !amendment) ||
             (f.observable && (!f.baseline.trim() || !f.target.trim() || !f.source.trim()))
@@ -564,7 +564,7 @@ function WatchForm({ ws }: { ws: Workspace }) {
       <div className="sm:col-span-2">
         <Submit
           pending={save.isPending}
-          disabled={!ws.has("owner", "engagement_lead", "lead_analyst")}
+          disabled={!ws.canEdit("owner", "engagement_lead", "lead_analyst")}
           onClick={() => save.mutate()}
         >
           Record
@@ -575,7 +575,7 @@ function WatchForm({ ws }: { ws: Workspace }) {
 }
 
 export function ScenarioRegister({ ws }: { ws: Workspace }) {
-  const canWrite = ws.has("owner", "engagement_lead");
+  const canWrite = ws.canEdit("owner", "engagement_lead");
   return (
     <div className="space-y-6">
       <Section
@@ -665,7 +665,7 @@ export function ScenarioRegister({ ws }: { ws: Workspace }) {
 }
 
 export function SuccessPlan({ ws }: { ws: Workspace }) {
-  const canWrite = ws.has("owner", "engagement_lead");
+  const canWrite = ws.canEdit("owner", "engagement_lead");
   return (
     <div className="space-y-6">
       <Section

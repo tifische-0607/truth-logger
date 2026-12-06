@@ -813,7 +813,7 @@ export function BriefTab({ ws }: { ws: Workspace }) {
   );
 
   if (editing) return <BriefForm ws={ws} amend={!!g0} onDone={() => setEditing(false)} />;
-  const canWrite = ws.has("owner", "engagement_lead");
+  const canWrite = ws.canEdit("owner", "engagement_lead");
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
