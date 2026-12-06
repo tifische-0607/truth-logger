@@ -109,7 +109,7 @@ function CaptureSettingsPage() {
           expand_comments: form.expand_comments,
           save_pdf: form.save_pdf,
           notes: form.notes || null,
-          profile_fields: rules as unknown as Json,
+          profile_fields: rules as unknown as NonNullable<Json>,
           updated_by: userData.user?.id ?? null,
         })
         .eq("id", "default");
