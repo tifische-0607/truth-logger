@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { gatewayHealth, refFiles, type VaultFile } from "@/lib/home-vault";
 import { sourcesQuery, type EvidenceRef, type Source } from "@/lib/hub";
-import { canEditEngagementDetails, hasEngagementRole } from "@/lib/engagement-permissions";
+import { canEditEngagementDetails, engagementActorRoles, hasEngagementRole } from "@/lib/engagement-permissions";
 
 export type Client = Tables<"clients">;
 export type Project = Tables<"projects">;
@@ -794,12 +794,7 @@ export function useProjectWorkspace(projectId: string) {
       const allBriefs = briefs.data ?? [];
       const g0 = gateRows.find((g) => g.gate === "G0");
       const draft = g0 ? null : (allBriefs[0] ?? null);
-      // A person may hold more than one global role (for example Owner + Curator).
-      // The single project_role label remains useful for display, but controls must
-      // follow every database-backed role the person actually holds.
-      const memberRoles = new Set(
-        [myRole, myMember, ...globalRoleNames].filter(Boolean) as string[],
-      );
+      const memberRoles = engagementActorRoles(myRole, myMember, globalRoleNames);
       const me: Me = {
         uid,
         isOwner: globalRoleNames.includes("owner"),
@@ -815,8 +810,8 @@ export function useProjectWorkspace(projectId: string) {
         role: myRole,
         canManage: myRole === "owner" || myRole === "engagement_lead",
         canEdit: (...roles: string[]) =>
-          canEditEngagementDetails([...memberRoles], roles),
-        has: (...roles: string[]) => hasEngagementRole([...memberRoles], roles),
+          canEditEngagementDetails(memberRoles, roles),
+        has: (...roles: string[]) => hasEngagementRole(memberRoles, roles),
         gates: gateRows,
         gateAt: (g, cycle = 0, output = null) =>
           gateRows.find(
