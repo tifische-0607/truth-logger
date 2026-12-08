@@ -12,19 +12,20 @@ import { Progress } from "@/components/ui/progress";
 import { formatDateTime, timeAgo } from "@/lib/format";
 import { EvidenceThumb } from "@/components/EvidenceThumb";
 import { getCaptureProgress } from "@/lib/capture-progress";
+import { PortfolioDashboard } from "@/components/projects/PortfolioDashboard";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Evidence Room | FA Portal" },
+      { title: "Dashboard | FA Portal" },
       {
         name: "description",
-        content: "Monitor Facebook evidence captures, active cases and recently preserved evidence.",
+        content: "Clients, open projects and their phases, with evidence captures, active cases and recent evidence.",
       },
-      { property: "og:title", content: "Evidence Room | FA Portal" },
+      { property: "og:title", content: "Dashboard | FA Portal" },
       {
         property: "og:description",
-        content: "Monitor Facebook evidence captures, active cases and recently preserved evidence.",
+        content: "Clients, open projects and their phases, with evidence captures, active cases and recent evidence.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -104,8 +105,8 @@ function Dashboard() {
   return (
     <>
       <PageHeader
-        title="Evidence room"
-        subtitle="Capture, verify and preserve Facebook evidence."
+        title="Dashboard"
+        subtitle="Clients, open projects and phases, followed by the evidence room."
         actions={
           <Button className="h-14 px-7 text-base" onClick={() => setOpen(true)}>
             <Camera className="size-5" /> New capture
@@ -113,6 +114,9 @@ function Dashboard() {
         }
       />
 
+      <PortfolioDashboard />
+
+      <h2 className="font-display mb-3 text-xl font-medium">Evidence room</h2>
       <div className="grid gap-5 lg:grid-cols-3">
         <section className="panel lg:col-span-2">
           <div className="flex items-center justify-between px-5 pt-5 pb-3">
