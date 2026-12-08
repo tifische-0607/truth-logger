@@ -9,7 +9,7 @@ export function ProjectClassificationPicker({ id, value, onChange, disabled = fa
     <legend className="mb-1.5 text-sm font-medium">Classification</legend>
     <div className="grid gap-x-4 sm:grid-cols-2">
       {PROJECT_CLASSIFICATIONS.map(option => <Label key={option} htmlFor={`${id}-${option}`} className="flex min-h-11 cursor-pointer items-center gap-3">
-        <Checkbox id={`${id}-${option}`} checked={value.includes(option)} disabled={disabled}
+        <Checkbox id={`${id}-${option}`} className="min-h-4" checked={value.includes(option)} disabled={disabled}
           onCheckedChange={checked => onChange(checked === true ? [...value, option] : value.filter(item => item !== option))} />
         {option}
       </Label>)}

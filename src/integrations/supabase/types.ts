@@ -993,6 +993,7 @@ export type Database = {
       }
       clients: {
         Row: {
+          classification: string | null
           code: string
           contact_email: string | null
           contact_name: string | null
@@ -1017,6 +1018,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          classification?: string | null
           code: string
           contact_email?: string | null
           contact_name?: string | null
@@ -1040,6 +1042,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          classification?: string | null
           code?: string
           contact_email?: string | null
           contact_name?: string | null

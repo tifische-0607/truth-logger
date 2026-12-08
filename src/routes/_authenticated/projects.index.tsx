@@ -11,6 +11,7 @@ import { useClientsAndProjects, useMe } from "@/lib/projects";
 import { HousekeepingDelete } from '@/components/HousekeepingDelete';
 import { hubHead } from '@/lib/hub';
 import { ClientDatabaseDetails } from '@/components/projects/ClientDatabaseDetails';
+import { ClientClassificationLabel } from '@/components/projects/ClientClassification';
 
 export const Route = createFileRoute("/_authenticated/projects/")({
   head: () => hubHead('Projects', 'Clients, their projects, briefs and outputs.'),
@@ -82,6 +83,7 @@ function ProjectsPage() {
                   <h2 id={`cl-${c.id}`} className="break-words font-semibold">
                     {c.name}
                   </h2>
+                  <ClientClassificationLabel value={c.classification} />
                   <div className="text-muted-foreground font-mono text-xs">
                     {c.code}
                     {c.sector ? ` · ${c.sector}` : ""}

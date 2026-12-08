@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Project classifications: select one or more of Misinformation, Disinformation, Hate, To Be Determined, None in new/edit project forms; show saved choices on projects and verify persistence. Preserve existing project permissions and legacy unclassified records.
+- [x] Project classifications: new/edit project forms select one or more of the five requested options; saved choices show on project rows and engagement headings. Temporary Management login created a labelled test project, saved/reopened multiple choices and verified phone layout; 11 focused tests passed.
+- [x] Client classifications: Clients, Civil partners, Academic partners, Others, None in client creation/editing and visible on Projects, client details and Client administration. Temporary Management login created a labelled test client, changed Civil partners to Academic partners and verified reload and phone display; all 19 focused tests passed. Existing permissions retained.
 
 - [x] Repeated sign-in handoff: public sign-in loader now rechecks the session when the root auth event invalidates the router, instead of only checking on mount; root refresh waits until the auth session lock is released. Signed-in home links show Open portal. Browser verified real-session arrival redirects the already-open sign-in page to Dashboard, direct signed-in /auth redirects, and home entry opens Dashboard without another login. Full Google-provider round trip was not performed.
 

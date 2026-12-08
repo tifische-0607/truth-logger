@@ -12,6 +12,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ClientClassificationSelect } from '@/components/projects/ClientClassification';
+import { clientClassificationSchema } from '@/lib/client-classification';
 
 export function EditClientDetails({ client }: { client: Client }) {
   const [open, setOpen] = useState(false);
@@ -38,6 +40,7 @@ export function EditClientDetails({ client }: { client: Client }) {
         <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             {field('name', 'Client name')}{field('display_name', 'Display name')}
+            <ClientClassificationSelect id="edit-client-classification" value={form.classification} disabled={save.isPending} onChange={value => { const parsed = clientClassificationSchema.safeParse(value); if (parsed.success) setForm({ ...form, classification: parsed.data }); }} />
             <div className="grid gap-1.5"><Label>Client type</Label><Select value={form.kind} disabled={save.isPending} onValueChange={value => setForm({ ...form, kind: value === 'individual' ? 'individual' : 'organization' })}><SelectTrigger aria-label="Client type" className="min-h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="organization">Organization</SelectItem><SelectItem value="individual">Individual</SelectItem></SelectContent></Select></div>
             {field('legal_name', 'Legal name')}{field('sector', 'Sector')}{field('contact_name', 'Contact name')}{field('contact_email', 'Contact email', 'email')}{field('phone', 'Phone')}{field('time_zone', 'Time zone')}
           </div>
