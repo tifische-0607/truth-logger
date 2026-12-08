@@ -1,2 +1,3 @@
 - Concept/Proposal papers: project_stage_* tables + private project-stage-files bucket; not evidence, so kept off evidence paths.
 - Concept mockups use the existing immutable stage-file records with a description marker; preview bytes are privately fetched and hash-verified to preserve one attachment workflow.
+- Rich text fields: components/richtext (one editor, one sanitised viewer); images inside a field are private stage files referenced by path+SHA-256, never embedded bytes or outside links, so the stored text stays small and safe.

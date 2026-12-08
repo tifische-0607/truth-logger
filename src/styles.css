@@ -530,3 +530,30 @@
 
 button, [role="button"] { min-height: 44px; }
 [data-slot="button"][data-size="icon"] { min-width: 44px; }
+
+/* ================= Rich text fields =================
+   One set of rules for the editor and the read-only view, so saved formatting looks the same in both. */
+.rich-text { font-size: 0.875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.rich-text > * + * { margin-top: 0.6em; }
+.rich-text h2 { font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+.rich-text h3 { font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.rich-text h4 { font-size: 0.875rem; font-weight: 600; }
+.rich-text ul { list-style: disc; padding-left: 1.4em; }
+.rich-text ol { list-style: decimal; padding-left: 1.4em; }
+.rich-text li > p { margin: 0; }
+.rich-text a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.rich-text blockquote { border-left: 3px solid var(--border); padding-left: 0.9em; color: var(--muted-foreground); }
+.rich-text code { background: var(--muted); border-radius: 0.25rem; padding: 0.1em 0.3em; font-size: 0.85em; }
+.rich-text pre { background: var(--muted); border-radius: 0.375rem; padding: 0.75em; overflow-x: auto; }
+.rich-text pre code { background: transparent; padding: 0; }
+.rich-text hr { border: 0; border-top: 1px solid var(--border); margin: 1em 0; }
+.rich-text img { display: block; max-width: 100%; height: auto; border-radius: 0.375rem; border: 1px solid var(--border); min-height: 2.5rem; background: var(--muted); color: var(--muted-foreground); font-size: 0.75rem; }
+.rich-text img.ProseMirror-selectednode { outline: 2px solid var(--ring); outline-offset: 2px; }
+.rich-text .tableWrapper { overflow-x: auto; }
+.rich-text table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+.rich-text .tableWrapper table { display: table; }
+.rich-text th, .rich-text td { border: 1px solid var(--border); padding: 0.35em 0.6em; vertical-align: top; text-align: left; min-width: 4rem; }
+.rich-text th { background: var(--muted); font-weight: 600; }
+.rich-text th > p, .rich-text td > p { margin: 0; }
+.rich-text .selectedCell { background: var(--accent); }
+.rich-text-editor { min-height: 8rem; padding: 0.75rem; outline: none; }

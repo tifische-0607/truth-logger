@@ -8,7 +8,10 @@ import { Section } from "@/components/engagement/ui";
 import { MockupPreview } from "@/components/engagement/MockupPreview";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor, type InlineImage } from "@/components/richtext/RichTextEditor";
+import { RichTextView } from "@/components/richtext/RichTextView";
+import { sanitizeRichText } from "@/components/richtext/stage-image";
+import { INLINE_IMAGE_DESCRIPTION, isRichTextEmpty } from "@/lib/rich-text";
 import { sha256Hex } from "@/lib/engagement-outputs";
 import { formatBytes, formatDateTime } from "@/lib/format";
 import { errorMessage } from "@/lib/portal-access";
@@ -87,7 +90,10 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
 
   const save = useMutation({
     mutationFn: async () => {
-      const values = stageNotesSchema.parse(form);
+      const values = stageNotesSchema.parse({
+        summary: sanitizeRichText(form.summary), detail: sanitizeRichText(form.detail),
+        challenges_issues: sanitizeRichText(form.challenges_issues), notes: sanitizeRichText(form.notes),
+      });
       const { error } = await supabase.from("project_stage_notes").upsert({ project_id: projectId, stage, ...values }, { onConflict: "project_id,stage" });
       if (error) throw error;
     },
@@ -119,6 +125,25 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
     onSettled: async () => { if (fileInput.current) fileInput.current.value = ""; if (mockupInput.current) mockupInput.current.value = ""; await refresh(); },
   });
 
+  /** Images placed inside a field are private stage files too: hash-qualified, never overwritten, reused when identical. */
+  const uploadInlineImage = async (file: File): Promise<InlineImage> => {
+    const problem = mockupFileProblem(file);
+    if (problem) throw new Error(`${file.name}: ${problem.replace("screenshot", "image")}`);
+    const sha = await sha256Hex(await file.arrayBuffer());
+    const known = files.find((f) => f.sha256 === sha);
+    if (known) return { path: known.storage_path, sha256: sha };
+    const path = stageFilePath(projectId, stage, sha, file.name);
+    const up = await supabase.storage.from(STAGE_FILE_BUCKET).upload(path, file, { upsert: false, contentType: file.type });
+    if (up.error && !/exists/i.test(up.error.message)) throw new Error(`${file.name}: ${up.error.message}`);
+    const { error } = await supabase.from("project_stage_files").insert({
+      project_id: projectId, stage, file_name: file.name.slice(0, 255), storage_path: path, sha256: sha, size_bytes: file.size, mime_type: file.type,
+      description: INLINE_IMAGE_DESCRIPTION,
+    });
+    if (error && error.code !== "23505") throw new Error(`${file.name}: ${error.message}`);
+    void refresh();
+    return { path, sha256: sha };
+  };
+
   const remove = useMutation({
     mutationFn: async (f: FileRow) => {
       const { data, error } = await supabase.from("project_stage_files").update({ removed_at: new Date().toISOString() }).eq("id", f.id).select("id").maybeSingle();
@@ -144,10 +169,11 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
     ...(stage === "concept" ? [{ id: "challenges_issues" as const, label: "Challenges & Issues" }] : []),
     { id: "notes", label: labels.notes },
   ];
-  const live = files.filter((f) => !f.removed_at);
+  const listed = files.filter((f) => f.description !== INLINE_IMAGE_DESCRIPTION);
+  const live = listed.filter((f) => !f.removed_at);
   const mockups = stage === "concept" ? live.filter((f) => f.description === CONCEPT_MOCKUP_DESCRIPTION) : [];
   const attachments = live.filter((f) => !mockups.includes(f));
-  const removed = files.length - live.length;
+  const removed = listed.length - live.length;
   const sectionId = `stage-record-${stage}`;
 
   return (
@@ -166,10 +192,11 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
             {fields.map((f) => (
               <div key={f.id} className="grid gap-1.5">
-                <Label htmlFor={`${sectionId}-${f.id}`}>{f.label}</Label>
-                <Textarea id={`${sectionId}-${f.id}`} rows={4} maxLength={20000} value={form[f.id]} onChange={(e) => setForm((v) => ({ ...v, [f.id]: e.target.value }))} />
+                <Label id={`${sectionId}-${f.id}`}>{f.label}</Label>
+                <RichTextEditor label={f.label} value={form[f.id]} onChange={(html) => setForm((v) => ({ ...v, [f.id]: html }))} uploadImage={uploadInlineImage} />
               </div>
             ))}
+            <p className="text-muted-foreground text-xs">Paste from documents or web pages to keep headings, lists, tables, links and emphasis. Paste, drop or insert images; they are stored privately with this project.</p>
             {save.error ? <p role="alert" className="bg-failed text-failed-foreground rounded-md p-3 text-sm">{errorMessage(save.error)}</p> : null}
             <div className="flex flex-wrap gap-2">
               <Button type="submit" className="min-h-11" disabled={save.isPending}>
@@ -183,8 +210,8 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
             {fields.map((f) => (
               <div key={f.id}>
                 <dt className="text-muted-foreground text-xs font-medium uppercase tracking-wide">{f.label}</dt>
-                <dd className="mt-1 text-sm whitespace-pre-wrap break-words">
-                  {note?.[f.id] ? note[f.id] : <span className="text-muted-foreground">{loading ? "Loading…" : "Not recorded yet"}</span>}
+                <dd className="mt-1 text-sm break-words">
+                  {note && !isRichTextEmpty(note[f.id]) ? <RichTextView value={note[f.id]} /> : <span className="text-muted-foreground">{loading ? "Loading…" : "Not recorded yet"}</span>}
                 </dd>
               </div>
             ))}

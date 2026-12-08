@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { RICH_TEXT_MAX_CHARS, normaliseRichText } from './rich-text';
+
 /** Stages that carry their own documentation ahead of the Brief. */
 export const DOCUMENTED_STAGES = ['concept', 'proposal'] as const;
 export type DocumentedStage = (typeof DOCUMENTED_STAGES)[number];
@@ -19,11 +21,13 @@ export const STAGE_DOC_FIELDS: Record<DocumentedStage, { title: string; summary:
   proposal: { title: 'Proposal', summary: 'Proposed idea', detail: 'Presented to and when', notes: 'Client response and notes' },
 };
 
+/** Each field holds sanitised rich text; an editor left empty is stored as an empty field. */
+const richField = z.string().transform(normaliseRichText).pipe(z.string().max(RICH_TEXT_MAX_CHARS, 'This field is too long. Shorten it or move detail into an attached file.'));
 export const stageNotesSchema = z.object({
-  summary: z.string().trim().max(20000),
-  detail: z.string().trim().max(20000),
-  challenges_issues: z.string().trim().max(20000).default(''),
-  notes: z.string().trim().max(20000),
+  summary: richField,
+  detail: richField,
+  challenges_issues: richField.default(''),
+  notes: richField,
 });
 export type StageNotes = z.infer<typeof stageNotesSchema>;
 

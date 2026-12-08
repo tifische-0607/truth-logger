@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Rich text in every Concept and Proposal field: formatting kept on paste (headings, lists, tables, links, emphasis), images pasted/dropped/inserted as private hash-checked stage files; earlier plain notes still display. Verified on the labelled Sample Challenges Verification project (paste, image insert, save, reload, re-edit, phone); 12 focused tests pass. Text colours and fonts from pasted content are not kept.
+
 - [x] Concept documentation: add a separately saved Challenges & Issues field; saving and reopening verified.
 - [x] Concept mockups: dedicated multiple-screenshot upload and private hash-verified image previews, retaining existing attachments and permissions. Two screenshots uploaded and reopened, download and removal verified; seven focused tests pass. Labelled Sample Challenges Verification project retained because deletion requires a SuperAdmin.
 
