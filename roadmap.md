@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] SuperAdmin can delete a client from Client administration (reason required, logged; refused while live projects or logins exist).
+
 - [x] Concept mockup screenshots show as tiles; clicking a tile opens the full image in a popup with Download/Remove. Verified on desktop and phone width.
 
 - [x] Rich text boxes keep a fixed height and scroll; each field takes up to 3,000 words with a live count. Verified: 3,000 words saved, 3,001 refused, box height unchanged; 14 focused tests pass.

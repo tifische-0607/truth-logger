@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { NewClientDialog } from '@/components/projects/ClientProjectDialogs';
+import { HousekeepingDelete } from '@/components/HousekeepingDelete';
 import { EditClientDetails } from '@/components/projects/EditClientDetails';
 import { useMe } from '@/lib/projects';
 import { ClientDatabaseDetails } from '@/components/projects/ClientDatabaseDetails';
@@ -39,7 +40,7 @@ function ClientAdministration() {
     <div className="space-y-4">{rows.map(client => {
       const tier = tiers.data?.find(t => t.id === client.tier_id);
       return <article key={client.id} className="panel p-5">
-        <div className="flex items-start justify-between gap-3"><div className="min-w-0"><Link to="/clients/$clientId" params={{ clientId: client.id }} className="font-semibold hover:underline break-words">{client.name}</Link><p className="text-sm text-muted-foreground break-words">{client.code} · {client.status === 'active' ? 'Active' : 'Archived'}</p></div>{superadmin || (me.data?.isManagement && access.data?.status === 'active') ? <EditClientDetails client={client} /> : null}</div>
+        <div className="flex items-start justify-between gap-3"><div className="min-w-0"><Link to="/clients/$clientId" params={{ clientId: client.id }} className="font-semibold hover:underline break-words">{client.name}</Link><p className="text-sm text-muted-foreground break-words">{client.code} · {client.status === 'active' ? 'Active' : 'Archived'}</p></div>{superadmin || (me.data?.isManagement && access.data?.status === 'active') ? <div className="flex shrink-0 items-center gap-1"><EditClientDetails client={client} /><HousekeepingDelete kind="client" id={client.id} label={`${client.code} · ${client.name}`} /></div> : null}</div>
         <div className="mt-2 flex flex-wrap gap-2"><ClientClassificationLabel value={client.classification} /><ClientStateLabel value={client.client_state} /></div>
         <div className="mt-4 grid gap-5 lg:grid-cols-3"><div><p className="text-xs text-muted-foreground">Membership plan</p><p className="font-semibold">{tier?.name ?? (client.tier_id ? 'Plan unavailable' : 'No plan assigned')}</p>{tier && settings.data ? <p className="text-sm text-muted-foreground">{formatPrice(tier.price, settings.data.currency)}{tier.price !== null ? ` · ${PERIOD_LABEL[settings.data.billing_period]}` : ''}</p> : null}<p className="mt-1 text-sm">{client.seats_used} seats used{tier ? ` / ${tier.seat_limit ?? 'Unlimited'}` : ''}</p></div><div className="min-w-0"><p className="text-xs text-muted-foreground">Contact</p><p className="text-sm break-words">{client.contact_name || 'Not set'}</p><p className="text-sm text-muted-foreground break-all">{client.contact_email || 'No contact email'}</p></div><ClientDatabaseDetails client={client} /></div>
       </article>;
