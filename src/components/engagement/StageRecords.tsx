@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Section } from "@/components/engagement/ui";
 import { MockupPreview } from "@/components/engagement/MockupPreview";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { RichTextEditor, type InlineImage } from "@/components/richtext/RichTextEditor";
 import { RichTextView } from "@/components/richtext/RichTextView";
@@ -86,6 +87,7 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
   const [form, setForm] = useState<StageNotes>({ summary: "", detail: "", challenges_issues: "", notes: "" });
   const fileInput = useRef<HTMLInputElement>(null);
   const mockupInput = useRef<HTMLInputElement>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey });
 
   const save = useMutation({
@@ -178,6 +180,7 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
   const listed = files.filter((f) => f.description !== INLINE_IMAGE_DESCRIPTION);
   const live = listed.filter((f) => !f.removed_at);
   const mockups = stage === "concept" ? live.filter((f) => f.description === CONCEPT_MOCKUP_DESCRIPTION) : [];
+  const viewed = mockups.find((f) => f.id === viewing) ?? null;
   const attachments = live.filter((f) => !mockups.includes(f));
   const removed = listed.length - live.length;
   const sectionId = `stage-record-${stage}`;
@@ -236,17 +239,27 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
                 </Button>
               </> : null}
             </div>
-            {mockups.length ? <ul className="grid gap-4 sm:grid-cols-2">
-              {mockups.map((f) => <li key={f.id} className="min-w-0 space-y-3 rounded-lg border p-3">
-                <MockupPreview path={f.storage_path} sha256={f.sha256} name={f.file_name} />
-                <p className="break-all text-sm font-medium">{f.file_name}</p>
-                <p className="text-muted-foreground text-xs">{formatBytes(f.size_bytes)} · {formatDateTime(f.uploaded_at)}</p>
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" className="min-h-11" onClick={() => void download(f)} aria-label={`Download ${f.file_name}`}><Download className="size-4" /> Download</Button>
-                  {canEdit ? <Button variant="outline" className="min-h-11" disabled={remove.isPending} onClick={() => remove.mutate(f)} aria-label={`Remove ${f.file_name}`}><Trash2 className="size-4" /> Remove</Button> : null}
-                </div>
+            {mockups.length ? <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {mockups.map((f) => <li key={f.id} className="min-w-0">
+                <button type="button" onClick={() => setViewing(f.id)} aria-label={`View ${f.file_name}`} className="focus-visible:ring-ring hover:border-primary block w-full overflow-hidden rounded-lg border text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
+                  <MockupPreview path={f.storage_path} sha256={f.sha256} name={f.file_name} />
+                  <span className="block truncate px-2 py-2 text-xs font-medium">{f.file_name}</span>
+                </button>
               </li>)}
             </ul> : <p className="text-muted-foreground text-sm">No mockup screenshots attached yet.</p>}
+            <Dialog open={!!viewed} onOpenChange={(open) => { if (!open) setViewing(null); }}>
+              {viewed ? <DialogContent className="max-h-[95vh] overflow-y-auto sm:max-w-5xl">
+                <DialogHeader>
+                  <DialogTitle className="break-all pr-8">{viewed.file_name}</DialogTitle>
+                  <DialogDescription>{formatBytes(viewed.size_bytes)} · uploaded {formatDateTime(viewed.uploaded_at)}</DialogDescription>
+                </DialogHeader>
+                <MockupPreview size="full" path={viewed.storage_path} sha256={viewed.sha256} name={viewed.file_name} />
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" className="min-h-11" onClick={() => void download(viewed)} aria-label={`Download ${viewed.file_name}`}><Download className="size-4" /> Download</Button>
+                  {canEdit ? <Button variant="outline" className="min-h-11" disabled={remove.isPending} onClick={() => { remove.mutate(viewed); setViewing(null); }} aria-label={`Remove ${viewed.file_name}`}><Trash2 className="size-4" /> Remove</Button> : null}
+                </div>
+              </DialogContent> : null}
+            </Dialog>
           </div>
         ) : null}
 
