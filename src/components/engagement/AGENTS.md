@@ -1,0 +1,1 @@
+- Concept/Proposal papers: project_stage_* tables + private project-stage-files bucket; not evidence, so kept off evidence paths.
