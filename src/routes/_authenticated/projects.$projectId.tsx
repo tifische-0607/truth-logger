@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { hubHead } from '@/lib/hub';
 import { HousekeepingDelete } from '@/components/HousekeepingDelete';
 import { EditProjectDetails } from '@/components/projects/EditProjectDetails';
+import { stageName, stageOf } from "@/lib/project-stage";
 import { ProjectClassificationLabels } from '@/components/projects/ProjectClassifications';
 
 const TABS = [
@@ -119,17 +120,17 @@ function ProjectPage() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-sm font-bold">{p.code}</span>
             <ProjectStatusChip status={p.status} />
-            <span className="text-muted-foreground text-xs">Phase {currentPhase(w)}</span>
+            <span className="text-muted-foreground text-xs">{stageOf(p.stage) === "brief" ? `Phase ${currentPhase(w)}` : `Stage: ${stageName(p.stage)}`}</span>
             {w.briefInForce ? (
               <span className="text-muted-foreground text-xs">
                 Brief v{w.briefInForce.version}
                 {w.briefInForce.amendment_no ? ` · A${w.briefInForce.amendment_no}` : ""}
               </span>
-            ) : (
+            ) : stageOf(p.stage) === "brief" ? (
               <span className="bg-warn text-warn-foreground rounded-full px-2 py-0.5 text-xs font-semibold">
                 No brief yet
               </span>
-            )}
+            ) : null}
             {p.design_stale ? (
               <span className="bg-warn text-warn-foreground rounded-full px-2 py-0.5 text-xs font-semibold">
                 Design needs G2 again

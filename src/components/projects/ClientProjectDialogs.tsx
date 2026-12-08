@@ -30,6 +30,9 @@ import { projectClassificationsSchema } from '@/lib/project-classifications';
 import { ProjectClassificationPicker } from '@/components/projects/ProjectClassifications';
 import { ClientClassificationSelect } from '@/components/projects/ClientClassification';
 import { clientClassificationSchema } from '@/lib/client-classification';
+import { ClientStateSelect } from '@/components/projects/ClientState';
+import { clientStateSchema } from '@/lib/client-state';
+import { NEW_PROJECT_STAGE } from '@/lib/project-stage';
 
 const toCode = (s: string) =>
   s
@@ -54,6 +57,7 @@ export function NewClientDialog({
   const [email, setEmail] = useState("");
   const [kind, setKind] = useState('organization');
   const [classification, setClassification] = useState('');
+  const [clientState, setClientState] = useState('Lead');
 
   useEffect(() => {
     if (open) {
@@ -65,6 +69,7 @@ export function NewClientDialog({
       setEmail("");
       setKind('organization');
       setClassification('');
+      setClientState('Lead');
     }
   }, [open]);
 
@@ -78,6 +83,7 @@ export function NewClientDialog({
           display_name: name.trim(),
           kind,
           classification: clientClassificationSchema.parse(classification),
+          client_state: clientStateSchema.parse(clientState),
           code: code.trim(),
           sector: sector.trim() || null,
           contact_name: contact.trim() || null,
@@ -118,6 +124,7 @@ export function NewClientDialog({
         <div className="grid gap-4">
           <div className="grid gap-1.5"><Label>Client type</Label><Select value={kind} onValueChange={setKind}><SelectTrigger aria-label="Client type" className="min-h-11"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="organization">Organization</SelectItem><SelectItem value="individual">Individual</SelectItem></SelectContent></Select></div>
           <ClientClassificationSelect id="new-client-classification" value={classification} onChange={setClassification} />
+          <ClientStateSelect id="new-client-state" value={clientState} onChange={setClientState} />
           <div className="grid gap-1.5">
             <Label htmlFor="c-name">{kind === 'individual' ? 'Your name' : 'Name'}</Label>
             <Input
@@ -238,6 +245,7 @@ export function NewProjectDialog({
           summary: summary.trim() || null,
           due_on: due || null,
           classifications: projectClassificationsSchema.parse(classifications),
+          stage: NEW_PROJECT_STAGE,
           created_by: auth.user?.id ?? null,
         })
         .select("id")
@@ -248,12 +256,12 @@ export function NewProjectDialog({
     onSuccess: (id) => {
       void qc.invalidateQueries({ queryKey: ["clients-projects"] });
       void qc.invalidateQueries({ queryKey: ["workable-projects"] });
-      toast.success("Project created — write its brief next");
+      toast.success("Project created at Concept");
       onOpenChange(false);
       void navigate({
         to: "/projects/$projectId",
         params: { projectId: id },
-        search: { tab: "brief" },
+        search: { tab: "overview" },
       });
     },
     onError: (e) =>

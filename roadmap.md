@@ -177,3 +177,6 @@
 
 - 2026-11-11 DarkNight live route: decided Tailscale Funnel (*.ts.net address; custom vault.fridayanalytics.org not possible with Funnel). Receiver + Mac installer in gateway/darknight_receiver/; Vaults Test connection now calls DarkNight /health. OPEN (waiting on owner): install on home Mac, send the .ts.net address to save as the DarkNight address. NEXT after live: capture worker writes files straight to DarkNight (needs a database change so new artefacts are recorded as home-held).
 - 2026-11-11 Cloud Vault switched to the app's own Supabase database (Namecheap PostgreSQL dropped); Vaults card + Test connection updated.
+
+- [x] 2026-12-08 — Concept and Proposal stages ahead of phase 0 Brief (new projects start at Concept, existing stay at Brief); client state Lead / Prospect / Engaged / Secured / Lost / Deferred.
+  Migration 0079: gates refused before Brief; no move back once a gate is signed; phase clock runs only at Brief. SQL: tests/sql/project_stage_client_state_test.sql.

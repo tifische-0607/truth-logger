@@ -35,18 +35,42 @@ import {
 } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 import { TurnaroundCard } from "@/components/engagement/TurnaroundCard";
+import { StagePanel } from "@/components/engagement/StagePanel";
+import { PROJECT_STAGES, stageName, stageOf } from "@/lib/project-stage";
 
 type TabId = "brief" | "discovery" | "intake" | "plan" | "success" | "gates" | "release" | "design" | "reading" | "evidence" | "reports";
 
 export function PhaseStrip({ ws }: { ws: Workspace }) {
   const now = currentPhase(ws);
   const gateAfter: Record<number, string> = { 0: "G0 · G1", 1: "G2", 4: "G3", 7: "G4", 9: "G5" };
+  const stage = stageOf(ws.project.stage);
+  const pre = stage !== "brief";
+  const stageIndex = PROJECT_STAGES.findIndex((s) => s.id === stage);
   return (
     <nav aria-label="Engagement phases" className="overflow-x-auto pb-1">
       <ol className="flex min-w-max items-stretch gap-1.5">
+        {PROJECT_STAGES.slice(0, 2).map((s, i) => {
+          const here = s.id === stage;
+          const done = i < stageIndex;
+          return (
+            <li key={s.id} className="flex items-stretch gap-1.5">
+              <div
+                aria-current={here ? "step" : undefined}
+                className={cn(
+                  "flex w-24 flex-col items-center justify-center rounded-lg border px-2 py-2 text-center",
+                  here ? "bg-primary text-primary-foreground border-primary" : done ? "bg-secondary text-secondary-foreground" : "text-muted-foreground",
+                )}
+              >
+                <span className="text-lg leading-none font-bold" aria-hidden>{s.name.charAt(0)}</span>
+                <span className="text-xs">{s.name}</span>
+                <span className="sr-only">{done ? "done" : here ? "current" : "to do"}</span>
+              </div>
+            </li>
+          );
+        })}
         {PHASES.map((p) => {
-          const done = p.n < now;
-          const here = p.n === now;
+          const done = !pre && p.n < now;
+          const here = !pre && p.n === now;
           return (
             <li key={p.n} className="flex items-stretch gap-1.5">
               <div
@@ -421,7 +445,8 @@ export function OverviewTab({ ws }: { ws: Workspace }) {
   return (
     <div className="space-y-6">
       <PhaseStrip ws={ws} />
-      <TurnaroundCard ws={ws} />
+      <StagePanel ws={ws} />
+      {stageOf(ws.project.stage) === "brief" ? <TurnaroundCard ws={ws} /> : null}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <section className="panel space-y-2 p-5" aria-labelledby="q-h">
@@ -492,7 +517,7 @@ export function OverviewTab({ ws }: { ws: Workspace }) {
         <div className="space-y-6">
           <section className="panel space-y-3 p-5" aria-labelledby="steps-h">
             <h2 id="steps-h" className="font-semibold">
-              Where you are · phase {now}
+              Where you are · {stageOf(ws.project.stage) === "brief" ? `phase ${now}` : stageName(ws.project.stage)}
             </h2>
             <ol className="space-y-1">
               {next.map((st) => (

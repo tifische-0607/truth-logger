@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { formatDay, plural, projectStatusLabel, type ProjectListRow } from "@/lib/projects";
 import { cn } from "@/lib/utils";
+import { stageName, stageOf } from '@/lib/project-stage';
 import { ProjectClassificationLabels } from '@/components/projects/ProjectClassifications';
 
 const STATUS_STYLE: Record<string, string> = {
@@ -42,6 +43,7 @@ export function ProjectRow({ p }: { p: ProjectListRow }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-xs font-bold">{p.code}</span>
           <ProjectStatusChip status={p.status} />
+          {stageOf(p.stage) !== 'brief' ? <span className="rounded-full border px-2 py-0.5 text-xs font-medium">{stageName(p.stage)}</span> : null}
           {review ? (
             <span className="bg-warn text-warn-foreground rounded-full px-2 py-0.5 text-xs font-semibold">
               {review} in QA

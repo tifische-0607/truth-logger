@@ -21,6 +21,7 @@ import { Chip } from '@/components/engagement/ui';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { errorMessage } from '@/lib/portal-access';
 import { ClientClassificationSelect, ClientClassificationLabel } from '@/components/projects/ClientClassification';
+import { ClientStateSelect, ClientStateLabel } from '@/components/projects/ClientState';
 
 export const Route = createFileRoute("/_authenticated/clients/$clientId")({
   head: () => hubHead('Client','Client details and administrator access in FA Portal.'),
@@ -46,6 +47,7 @@ function ClientPage() {
     display_name: "",
     kind: "organization",
     classification: "",
+    client_state: "",
   });
 
   useEffect(() => {
@@ -60,6 +62,7 @@ function ClientPage() {
         display_name: client.display_name ?? client.name,
         kind: client.kind,
         classification: client.classification ?? '',
+        client_state: client.client_state ?? '',
       });
   }, [client]);
 
@@ -113,7 +116,7 @@ function ClientPage() {
           </Button>
         }
       />
-      <div className="mb-5 flex flex-wrap items-center gap-2"><Chip>{client.kind === 'individual' ? 'Individual' : 'Organization'}</Chip><ClientClassificationLabel value={client.classification} /></div>
+      <div className="mb-5 flex flex-wrap items-center gap-2"><Chip>{client.kind === 'individual' ? 'Individual' : 'Organization'}</Chip><ClientClassificationLabel value={client.classification} /><ClientStateLabel value={client.client_state} /></div>
       {update.error && <p role="alert" className="mb-4 bg-failed text-failed-foreground p-3 rounded-md text-sm">{errorMessage(update.error)}</p>}
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="panel overflow-hidden lg:col-span-2" aria-labelledby="cp-h">
@@ -137,6 +140,7 @@ function ClientPage() {
             {field("name", "Name")}
             {field("display_name", client.kind === 'individual' ? 'Your name' : 'Display name')}
             <ClientClassificationSelect id="client-classification" value={form.classification} onChange={classification => setForm({ ...form, classification })} disabled={!isOwner} />
+            <ClientStateSelect id="client-state" value={form.client_state} onChange={client_state => setForm({ ...form, client_state })} disabled={!isOwner} />
             <Label>Client type</Label>
             <Select value={form.kind} disabled={!isOwner} onValueChange={kind=>setForm({...form,kind})}><SelectTrigger aria-label="Client type" className="min-h-11"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="organization">Organization</SelectItem><SelectItem value="individual">Individual</SelectItem></SelectContent></Select>
             {field("legal_name", "Legal name")}
@@ -169,6 +173,7 @@ function ClientPage() {
                       display_name: form.display_name.trim() || form.name.trim(),
                       kind: form.kind,
                       classification: form.classification || null,
+                      client_state: form.client_state || null,
                     })
                   }
                 >

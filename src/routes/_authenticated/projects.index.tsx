@@ -12,6 +12,7 @@ import { HousekeepingDelete } from '@/components/HousekeepingDelete';
 import { hubHead } from '@/lib/hub';
 import { ClientDatabaseDetails } from '@/components/projects/ClientDatabaseDetails';
 import { ClientClassificationLabel } from '@/components/projects/ClientClassification';
+import { ClientStateLabel } from '@/components/projects/ClientState';
 
 export const Route = createFileRoute("/_authenticated/projects/")({
   head: () => hubHead('Projects', 'Clients, their projects, briefs and outputs.'),
@@ -83,7 +84,7 @@ function ProjectsPage() {
                   <h2 id={`cl-${c.id}`} className="break-words font-semibold">
                     {c.name}
                   </h2>
-                  <ClientClassificationLabel value={c.classification} />
+                  <span className="flex flex-wrap gap-1.5"><ClientClassificationLabel value={c.classification} /><ClientStateLabel value={c.client_state} /></span>
                   <div className="text-muted-foreground font-mono text-xs">
                     {c.code}
                     {c.sector ? ` · ${c.sector}` : ""}

@@ -994,6 +994,7 @@ export type Database = {
       clients: {
         Row: {
           classification: string | null
+          client_state: string | null
           code: string
           contact_email: string | null
           contact_name: string | null
@@ -1019,6 +1020,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           classification?: string | null
+          client_state?: string | null
           code: string
           contact_email?: string | null
           contact_name?: string | null
@@ -1043,6 +1045,7 @@ export type Database = {
         }
         Update: {
           classification?: string | null
+          client_state?: string | null
           code?: string
           contact_email?: string | null
           contact_name?: string | null
@@ -5325,6 +5328,7 @@ export type Database = {
           name: string
           opened_on: string
           sponsor_name: string | null
+          stage: string
           status: string
           summary: string | null
           updated_at: string
@@ -5342,6 +5346,7 @@ export type Database = {
           name: string
           opened_on?: string
           sponsor_name?: string | null
+          stage?: string
           status?: string
           summary?: string | null
           updated_at?: string
@@ -5358,6 +5363,7 @@ export type Database = {
           name?: string
           opened_on?: string
           sponsor_name?: string | null
+          stage?: string
           status?: string
           summary?: string | null
           updated_at?: string
