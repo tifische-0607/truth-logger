@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Rich text boxes keep a fixed height and scroll; each field takes up to 3,000 words with a live count. Verified: 3,000 words saved, 3,001 refused, box height unchanged; 14 focused tests pass.
+
 - [x] Rich text in every Concept and Proposal field: formatting kept on paste (headings, lists, tables, links, emphasis), images pasted/dropped/inserted as private hash-checked stage files; earlier plain notes still display. Verified on the labelled Sample Challenges Verification project (paste, image insert, save, reload, re-edit, phone); 12 focused tests pass. Text colours and fonts from pasted content are not kept.
 
 - [x] Concept documentation: add a separately saved Challenges & Issues field; saving and reopening verified.

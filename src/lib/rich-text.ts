@@ -1,6 +1,8 @@
 /** Rich text shared by every formatted field: one allow-list and one image reference shape. */
 
 export const RICH_TEXT_MAX_CHARS = 200000;
+/** Each field takes up to this many words; the box itself stays a fixed size and scrolls. */
+export const RICH_TEXT_MAX_WORDS = 3000;
 export const INLINE_IMAGE_DESCRIPTION = 'inline_image';
 
 /** Formatting kept on paste and on save; everything else is dropped. */
@@ -44,4 +46,10 @@ export function isRichTextEmpty(html: string | null | undefined): boolean {
 /** An empty editor still yields markup; store an empty field instead. */
 export function normaliseRichText(html: string | null | undefined): string {
   return isRichTextEmpty(html) ? '' : (html ?? '').trim();
+}
+
+/** Words a reader would see; markup and images do not count. */
+export function countRichTextWords(html: string | null | undefined): number {
+  const text = (html ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&[a-z#0-9]+;/gi, 'x').trim();
+  return text ? text.split(/\s+/).length : 0;
 }

@@ -90,10 +90,16 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
 
   const save = useMutation({
     mutationFn: async () => {
-      const values = stageNotesSchema.parse({
+      const checked = stageNotesSchema.safeParse({
         summary: sanitizeRichText(form.summary), detail: sanitizeRichText(form.detail),
         challenges_issues: sanitizeRichText(form.challenges_issues), notes: sanitizeRichText(form.notes),
       });
+      if (!checked.success) {
+        const issue = checked.error.issues[0];
+        const field = fields.find((f) => f.id === issue?.path[0]);
+        throw new Error(`${field ? `${field.label}: ` : ''}${issue?.message ?? 'These notes could not be saved.'}`);
+      }
+      const values = checked.data;
       const { error } = await supabase.from("project_stage_notes").upsert({ project_id: projectId, stage, ...values }, { onConflict: "project_id,stage" });
       if (error) throw error;
     },
@@ -196,7 +202,7 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
                 <RichTextEditor label={f.label} value={form[f.id]} onChange={(html) => setForm((v) => ({ ...v, [f.id]: html }))} uploadImage={uploadInlineImage} />
               </div>
             ))}
-            <p className="text-muted-foreground text-xs">Paste from documents or web pages to keep headings, lists, tables, links and emphasis. Paste, drop or insert images; they are stored privately with this project.</p>
+            <p className="text-muted-foreground text-xs">Up to 3,000 words per field; each box scrolls. Paste from documents or web pages to keep headings, lists, tables, links and emphasis. Paste, drop or insert images; they are stored privately with this project.</p>
             {save.error ? <p role="alert" className="bg-failed text-failed-foreground rounded-md p-3 text-sm">{errorMessage(save.error)}</p> : null}
             <div className="flex flex-wrap gap-2">
               <Button type="submit" className="min-h-11" disabled={save.isPending}>

@@ -10,7 +10,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
 import { hydrateStageImage } from '@/components/richtext/stage-image';
-import { toRichHtml } from '@/lib/rich-text';
+import { RICH_TEXT_MAX_WORDS, countRichTextWords, toRichHtml } from '@/lib/rich-text';
 
 export type InlineImage = { path: string; sha256: string };
 export type InlineImageUpload = (file: File) => Promise<InlineImage>;
@@ -118,6 +118,8 @@ export function RichTextEditor({ label, value, onChange, uploadImage }: {
     }),
   });
 
+  const words = countRichTextWords(value);
+
   const setLink = () => {
     if (!editor) return;
     const current = (editor.getAttributes('link')['href'] as string | undefined) ?? '';
@@ -161,6 +163,9 @@ export function RichTextEditor({ label, value, onChange, uploadImage }: {
         />
       </div>
       <EditorContent editor={editor} />
+      <p className={`border-t px-3 py-1.5 text-right text-xs ${words > RICH_TEXT_MAX_WORDS ? 'text-destructive font-medium' : 'text-muted-foreground'}`} aria-live="polite">
+        {words.toLocaleString('en-GB')} / {RICH_TEXT_MAX_WORDS.toLocaleString('en-GB')} words{words > RICH_TEXT_MAX_WORDS ? ' — over the limit; shorten before saving' : ''}
+      </p>
       {busy ? <p className="text-muted-foreground border-t px-3 py-2 text-xs" role="status">Adding image…</p> : null}
     </div>
   );

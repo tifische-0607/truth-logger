@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { isRichTextEmpty, isStageImageRef, normaliseRichText, toRichHtml } from './rich-text';
+import { stageNotesSchema } from './project-stage-docs';
+import { countRichTextWords, isRichTextEmpty, isStageImageRef, normaliseRichText, toRichHtml } from './rich-text';
 
 const sha = 'a'.repeat(64);
 const project = '4c9663a6-efaa-4129-91a9-59a0445105e2';
@@ -25,5 +26,14 @@ describe('rich text fields', () => {
     expect(isStageImageRef(`projects/${project}/concept/${sha}/image.png`, 'b'.repeat(64))).toBe(false);
     expect(isStageImageRef('https://example.com/tracker.png', sha)).toBe(false);
     expect(isStageImageRef(`projects/${project}/evidence/${sha}/image.png`, sha)).toBe(false);
+  });
+  it('counts the words a reader sees, not the markup', () => {
+    expect(countRichTextWords('<h2>Key idea</h2><ul><li><p>one</p></li><li><p>two&nbsp;three</p></li></ul><img data-stage-path="x">')).toBe(5);
+  });
+  it('accepts 3000 words in a field and refuses 3001', () => {
+    const words = (n: number) => `<p>${Array.from({ length: n }, () => 'word').join(' ')}</p>`;
+    const rest = { detail: '', challenges_issues: '', notes: '' };
+    expect(stageNotesSchema.safeParse({ summary: words(3000), ...rest }).success).toBe(true);
+    expect(stageNotesSchema.safeParse({ summary: words(3001), ...rest }).success).toBe(false);
   });
 });

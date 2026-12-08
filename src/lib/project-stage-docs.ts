@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { RICH_TEXT_MAX_CHARS, normaliseRichText } from './rich-text';
+import { RICH_TEXT_MAX_CHARS, RICH_TEXT_MAX_WORDS, countRichTextWords, normaliseRichText } from './rich-text';
 
 /** Stages that carry their own documentation ahead of the Brief. */
 export const DOCUMENTED_STAGES = ['concept', 'proposal'] as const;
@@ -22,7 +22,11 @@ export const STAGE_DOC_FIELDS: Record<DocumentedStage, { title: string; summary:
 };
 
 /** Each field holds sanitised rich text; an editor left empty is stored as an empty field. */
-const richField = z.string().transform(normaliseRichText).pipe(z.string().max(RICH_TEXT_MAX_CHARS, 'This field is too long. Shorten it or move detail into an attached file.'));
+const richField = z.string().transform(normaliseRichText).pipe(
+  z.string()
+    .max(RICH_TEXT_MAX_CHARS, 'This field is too long. Shorten it or move detail into an attached file.')
+    .refine((html) => countRichTextWords(html) <= RICH_TEXT_MAX_WORDS, 'Each field takes up to 3,000 words. Shorten it or move detail into an attached file.'),
+);
 export const stageNotesSchema = z.object({
   summary: richField,
   detail: richField,
