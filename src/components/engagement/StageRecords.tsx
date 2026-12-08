@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, FileText, Loader2, Paperclip, Pencil, Trash2 } from "lucide-react";
+import { Download, FileText, ImagePlus, Loader2, Paperclip, Pencil, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Section } from "@/components/engagement/ui";
+import { MockupPreview } from "@/components/engagement/MockupPreview";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,21 +14,24 @@ import { formatBytes, formatDateTime } from "@/lib/format";
 import { errorMessage } from "@/lib/portal-access";
 import {
   STAGE_DOC_FIELDS,
+  CONCEPT_MOCKUP_DESCRIPTION,
+  MOCKUP_IMAGE_TYPES,
   STAGE_FILE_BUCKET,
   documentedStagesFor,
   stageFilePath,
   stageFileProblem,
   stageNotesSchema,
+  mockupFileProblem,
   type DocumentedStage,
   type StageNotes,
 } from "@/lib/project-stage-docs";
 import { PROJECT_STAGES, stageOf } from "@/lib/project-stage";
 import type { Workspace } from "@/lib/projects";
 
-type NoteRow = { stage: string; summary: string; detail: string; notes: string; updated_by: string | null; updated_at: string };
+type NoteRow = { stage: string; summary: string; detail: string; challenges_issues: string; notes: string; updated_by: string | null; updated_at: string };
 type FileRow = {
   id: string; stage: string; file_name: string; storage_path: string; sha256: string; size_bytes: number;
-  uploaded_by: string | null; uploaded_at: string; removed_at: string | null;
+  uploaded_by: string | null; uploaded_at: string; removed_at: string | null; description: string;
 };
 
 const EDIT_ROLES = ["owner", "engagement_lead", "lead_analyst", "analyst", "collection_operator", "evidence_officer", "data_steward", "management"];
@@ -40,8 +44,8 @@ export function StageRecords({ ws }: { ws: Workspace }) {
     queryKey: key,
     queryFn: async () => {
       const [notes, files] = await Promise.all([
-        supabase.from("project_stage_notes").select("stage,summary,detail,notes,updated_by,updated_at").eq("project_id", projectId),
-        supabase.from("project_stage_files").select("id,stage,file_name,storage_path,sha256,size_bytes,uploaded_by,uploaded_at,removed_at").eq("project_id", projectId).order("uploaded_at"),
+        supabase.from("project_stage_notes").select("stage,summary,detail,challenges_issues,notes,updated_by,updated_at").eq("project_id", projectId),
+        supabase.from("project_stage_files").select("id,stage,file_name,storage_path,sha256,size_bytes,uploaded_by,uploaded_at,removed_at,description").eq("project_id", projectId).order("uploaded_at"),
       ]);
       if (notes.error) throw notes.error;
       if (files.error) throw files.error;
@@ -76,8 +80,9 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
   const labels = STAGE_DOC_FIELDS[stage];
   const blurb = PROJECT_STAGES.find((s) => s.id === stage)?.blurb;
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState<StageNotes>({ summary: "", detail: "", notes: "" });
+  const [form, setForm] = useState<StageNotes>({ summary: "", detail: "", challenges_issues: "", notes: "" });
   const fileInput = useRef<HTMLInputElement>(null);
+  const mockupInput = useRef<HTMLInputElement>(null);
   const refresh = () => qc.invalidateQueries({ queryKey });
 
   const save = useMutation({
@@ -90,10 +95,10 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
   });
 
   const attach = useMutation({
-    mutationFn: async (list: File[]) => {
+    mutationFn: async ({ list, mockup = false }: { list: File[]; mockup?: boolean }) => {
       let added = 0;
       for (const file of list) {
-        const problem = stageFileProblem(file);
+        const problem = mockup ? mockupFileProblem(file) : stageFileProblem(file);
         if (problem) throw new Error(`${file.name}: ${problem}`);
         const sha = await sha256Hex(await file.arrayBuffer());
         if (files.some((f) => f.sha256 === sha && !f.removed_at)) throw new Error(`${file.name}: this exact file is already attached to ${labels.title}.`);
@@ -102,6 +107,7 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
         if (up.error && !/exists/i.test(up.error.message)) throw new Error(`${file.name}: ${up.error.message}`);
         const { error } = await supabase.from("project_stage_files").insert({
           project_id: projectId, stage, file_name: file.name.slice(0, 255), storage_path: path, sha256: sha, size_bytes: file.size, mime_type: file.type || null,
+          description: mockup ? CONCEPT_MOCKUP_DESCRIPTION : "",
         });
         if (error) throw new Error(`${file.name}: ${error.code === "23505" ? "this exact file was attached here before; it cannot be attached again under the same name." : error.message}`);
         added += 1;
@@ -110,7 +116,7 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
     },
     onSuccess: (n) => toast.success(n === 1 ? "File attached" : `${n} files attached`),
     onError: (e) => toast.error(errorMessage(e), { duration: 12000 }),
-    onSettled: async () => { if (fileInput.current) fileInput.current.value = ""; await refresh(); },
+    onSettled: async () => { if (fileInput.current) fileInput.current.value = ""; if (mockupInput.current) mockupInput.current.value = ""; await refresh(); },
   });
 
   const remove = useMutation({
@@ -132,11 +138,15 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
     URL.revokeObjectURL(url);
   };
 
-  const startEdit = () => { setForm({ summary: note?.summary ?? "", detail: note?.detail ?? "", notes: note?.notes ?? "" }); save.reset(); setEditing(true); };
+  const startEdit = () => { setForm({ summary: note?.summary ?? "", detail: note?.detail ?? "", challenges_issues: note?.challenges_issues ?? "", notes: note?.notes ?? "" }); save.reset(); setEditing(true); };
   const fields: Array<{ id: keyof StageNotes; label: string }> = [
-    { id: "summary", label: labels.summary }, { id: "detail", label: labels.detail }, { id: "notes", label: labels.notes },
+    { id: "summary", label: labels.summary }, { id: "detail", label: labels.detail },
+    ...(stage === "concept" ? [{ id: "challenges_issues" as const, label: "Challenges & Issues" }] : []),
+    { id: "notes", label: labels.notes },
   ];
   const live = files.filter((f) => !f.removed_at);
+  const mockups = stage === "concept" ? live.filter((f) => f.description === CONCEPT_MOCKUP_DESCRIPTION) : [];
+  const attachments = live.filter((f) => !mockups.includes(f));
   const removed = files.length - live.length;
   const sectionId = `stage-record-${stage}`;
 
@@ -182,9 +192,34 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
           </dl>
         )}
 
+        {stage === "concept" ? (
+          <div className="space-y-3 border-t pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold">Mockup screenshots ({mockups.length})</h3>
+              {canEdit ? <>
+                <input ref={mockupInput} type="file" multiple accept={MOCKUP_IMAGE_TYPES.join(",")} className="sr-only" aria-label="Upload mockup screenshots" onChange={(e) => { const list = Array.from(e.target.files ?? []); if (list.length) attach.mutate({ list, mockup: true }); }} />
+                <Button variant="outline" className="min-h-11" disabled={attach.isPending} onClick={() => mockupInput.current?.click()}>
+                  {attach.isPending ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />} Upload screenshots
+                </Button>
+              </> : null}
+            </div>
+            {mockups.length ? <ul className="grid gap-4 sm:grid-cols-2">
+              {mockups.map((f) => <li key={f.id} className="min-w-0 space-y-3 rounded-lg border p-3">
+                <MockupPreview path={f.storage_path} sha256={f.sha256} name={f.file_name} />
+                <p className="break-all text-sm font-medium">{f.file_name}</p>
+                <p className="text-muted-foreground text-xs">{formatBytes(f.size_bytes)} · {formatDateTime(f.uploaded_at)}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" className="min-h-11" onClick={() => void download(f)} aria-label={`Download ${f.file_name}`}><Download className="size-4" /> Download</Button>
+                  {canEdit ? <Button variant="outline" className="min-h-11" disabled={remove.isPending} onClick={() => remove.mutate(f)} aria-label={`Remove ${f.file_name}`}><Trash2 className="size-4" /> Remove</Button> : null}
+                </div>
+              </li>)}
+            </ul> : <p className="text-muted-foreground text-sm">No mockup screenshots attached yet.</p>}
+          </div>
+        ) : null}
+
         <div className="space-y-3 border-t pt-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold">Files ({live.length})</h3>
+            <h3 className="text-sm font-semibold">Files ({attachments.length})</h3>
             {canEdit ? (
               <>
                 <input
@@ -193,7 +228,7 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
                   multiple
                   className="sr-only"
                   aria-label={`Attach files to ${labels.title}`}
-                  onChange={(e) => { const list = Array.from(e.target.files ?? []); if (list.length) attach.mutate(list); }}
+                  onChange={(e) => { const list = Array.from(e.target.files ?? []); if (list.length) attach.mutate({ list }); }}
                 />
                 <Button variant="outline" className="min-h-11" disabled={attach.isPending} onClick={() => fileInput.current?.click()}>
                   {attach.isPending ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />} Attach files
@@ -201,9 +236,9 @@ function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey
               </>
             ) : null}
           </div>
-          {live.length ? (
+          {attachments.length ? (
             <ul className="divide-y rounded-lg border">
-              {live.map((f) => (
+              {attachments.map((f) => (
                 <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
                   <div className="flex min-w-0 items-start gap-3">
                     <FileText className="text-muted-foreground mt-0.5 size-5 shrink-0" aria-hidden />

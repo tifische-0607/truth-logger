@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { documentedStagesFor, stageFilePath, stageFileProblem, stageNotesSchema } from './project-stage-docs';
+import { documentedStagesFor, mockupFileProblem, stageFilePath, stageFileProblem, stageNotesSchema } from './project-stage-docs';
 
 describe('stage documentation', () => {
+  it('accepts mockup screenshots but refuses non-image files', () => {
+    expect(mockupFileProblem({ size: 100, type: 'image/png' })).toBeNull();
+    expect(mockupFileProblem({ size: 100, type: 'application/pdf' })).toBe('Choose a PNG, JPEG, WebP or GIF screenshot.');
+  });
   it('shows only Concept while the project is at Concept', () => {
     expect(documentedStagesFor('concept')).toEqual(['concept']);
   });
@@ -20,6 +24,9 @@ describe('stage documentation', () => {
     expect(stageFileProblem({ size: 50 * 1024 * 1024 })).toBeNull();
   });
   it('accepts blank notes so a stage can be saved part-filled', () => {
-    expect(stageNotesSchema.parse({ summary: ' Idea ', detail: '', notes: '' })).toEqual({ summary: 'Idea', detail: '', notes: '' });
+    expect(stageNotesSchema.parse({ summary: ' Idea ', detail: '', notes: '' })).toEqual({ summary: 'Idea', detail: '', challenges_issues: '', notes: '' });
+  });
+  it('saves challenges and issues separately from the other Concept notes', () => {
+    expect(stageNotesSchema.parse({ summary: 'Idea', detail: 'Opportunity', challenges_issues: ' Limited source access ', notes: 'Next steps' })).toEqual({ summary: 'Idea', detail: 'Opportunity', challenges_issues: 'Limited source access', notes: 'Next steps' });
   });
 });

@@ -1,1 +1,2 @@
 - Concept/Proposal papers: project_stage_* tables + private project-stage-files bucket; not evidence, so kept off evidence paths.
+- Concept mockups use the existing immutable stage-file records with a description marker; preview bytes are privately fetched and hash-verified to preserve one attachment workflow.

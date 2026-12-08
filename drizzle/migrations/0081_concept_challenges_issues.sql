@@ -1,0 +1,2 @@
+ALTER TABLE public.project_stage_notes ADD COLUMN challenges_issues text NOT NULL DEFAULT '';
+COMMENT ON COLUMN public.project_stage_notes.challenges_issues IS 'Challenges and issues recorded during Concept documentation.';

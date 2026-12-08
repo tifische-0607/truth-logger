@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Concept documentation: add a separately saved Challenges & Issues field; saving and reopening verified.
+- [x] Concept mockups: dedicated multiple-screenshot upload and private hash-verified image previews, retaining existing attachments and permissions. Two screenshots uploaded and reopened, download and removal verified; seven focused tests pass. Labelled Sample Challenges Verification project retained because deletion requires a SuperAdmin.
+
 - [x] Project classifications: new/edit project forms select one or more of the five requested options; saved choices show on project rows and engagement headings. Temporary Management login created a labelled test project, saved/reopened multiple choices and verified phone layout; 11 focused tests passed.
 - [x] Client classifications: Clients, Civil partners, Academic partners, Others, None in client creation/editing and visible on Projects, client details and Client administration. Temporary Management login created a labelled test client, changed Civil partners to Academic partners and verified reload and phone display; all 19 focused tests passed. Existing permissions retained.
 
