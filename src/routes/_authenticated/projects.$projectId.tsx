@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { hubHead } from '@/lib/hub';
 import { HousekeepingDelete } from '@/components/HousekeepingDelete';
 import { EditProjectDetails } from '@/components/projects/EditProjectDetails';
+import { ProjectClassificationLabels } from '@/components/projects/ProjectClassifications';
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -137,6 +138,7 @@ function ProjectPage() {
           </div>
           <h1 className="font-display mt-1 text-2xl font-medium tracking-tight md:text-3xl">{p.name}</h1>
           {p.summary ? <p className="text-muted-foreground mt-1 text-sm">{p.summary}</p> : null}
+          <div className="mt-2"><ProjectClassificationLabels value={p.classifications} /></div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <EditProjectDetails project={p} />

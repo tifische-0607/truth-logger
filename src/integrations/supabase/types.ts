@@ -5311,6 +5311,7 @@ export type Database = {
       }
       projects: {
         Row: {
+          classifications: string[] | null
           client_id: string
           code: string
           created_at: string
@@ -5327,6 +5328,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          classifications?: string[] | null
           client_id: string
           code: string
           created_at?: string
@@ -5342,6 +5344,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          classifications?: string[] | null
           client_id?: string
           code?: string
           created_at?: string

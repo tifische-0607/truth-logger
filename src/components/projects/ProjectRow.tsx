@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { formatDay, plural, projectStatusLabel, type ProjectListRow } from "@/lib/projects";
 import { cn } from "@/lib/utils";
+import { ProjectClassificationLabels } from '@/components/projects/ProjectClassifications';
 
 const STATUS_STYLE: Record<string, string> = {
   scoping: "bg-queued text-queued-foreground",
@@ -48,6 +49,7 @@ export function ProjectRow({ p }: { p: ProjectListRow }) {
           ) : null}
         </div>
         <div className="truncate text-sm font-medium">{p.name}</div>
+        <div className="my-1"><ProjectClassificationLabels value={p.classifications} /></div>
         <div className="text-muted-foreground text-xs">
           {plural((p.project_cases ?? []).length, "case")} · gates signed: {gatesText} · {delivered}
           /{outputs.length} released

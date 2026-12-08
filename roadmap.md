@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Project classifications: select one or more of Misinformation, Disinformation, Hate, To Be Determined, None in new/edit project forms; show saved choices on projects and verify persistence. Preserve existing project permissions and legacy unclassified records.
+
 - [x] Repeated sign-in handoff: public sign-in loader now rechecks the session when the root auth event invalidates the router, instead of only checking on mount; root refresh waits until the auth session lock is released. Signed-in home links show Open portal. Browser verified real-session arrival redirects the already-open sign-in page to Dashboard, direct signed-in /auth redirects, and home entry opens Dashboard without another login. Full Google-provider round trip was not performed.
 
 - [x] Default engagement lead (0074–0075, 6 Dec 2026): hafidz@fridayanalytics.org is the protected default for new engagements; assigned through the guarded function to all three previously unassigned engagements, leaving the Sample project's existing lead row unchanged. Signed-in new Sample Default Lead Verification creation automatically assigned Hafidz; Team-page reload and all three existing assignments verified. Default changes and memberships are audited; active operational-role eligibility is checked at assignment time. No evidence or gates changed.

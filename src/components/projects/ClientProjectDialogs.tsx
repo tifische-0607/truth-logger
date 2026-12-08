@@ -26,6 +26,8 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import type { Client } from "@/lib/projects";
 import { errorMessage } from '@/lib/portal-access';
+import { projectClassificationsSchema } from '@/lib/project-classifications';
+import { ProjectClassificationPicker } from '@/components/projects/ProjectClassifications';
 
 const toCode = (s: string) =>
   s
@@ -194,6 +196,7 @@ export function NewProjectDialog({
   const [code, setCode] = useState("");
   const [due, setDue] = useState("");
   const [summary, setSummary] = useState("");
+  const [classifications, setClassifications] = useState<string[]>([]);
 
   const suggest = (cid: string) => {
     const c = clients.find((x) => x.id === cid);
@@ -212,6 +215,7 @@ export function NewProjectDialog({
       setName("");
       setDue("");
       setSummary("");
+      setClassifications([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -227,6 +231,7 @@ export function NewProjectDialog({
           name: name.trim(),
           summary: summary.trim() || null,
           due_on: due || null,
+          classifications: projectClassificationsSchema.parse(classifications),
           created_by: auth.user?.id ?? null,
         })
         .select("id")
@@ -258,7 +263,7 @@ export function NewProjectDialog({
   const codeOk = /^[A-Z0-9][A-Z0-9-]{1,31}$/.test(code);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>New project</DialogTitle>
           <DialogDescription>
@@ -319,13 +324,14 @@ export function NewProjectDialog({
               placeholder="One or two lines on what the client asked for."
             />
           </div>
+          <ProjectClassificationPicker id="new-classification" value={classifications} onChange={setClassifications} disabled={save.isPending} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
           <Button
-            disabled={!clientId || !name.trim() || !codeOk || save.isPending}
+            disabled={!clientId || !name.trim() || !codeOk || !classifications.length || save.isPending}
             onClick={() => save.mutate()}
           >
             {save.isPending ? <Loader2 className="size-4 animate-spin" /> : null} Create project

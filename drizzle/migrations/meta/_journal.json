@@ -540,6 +540,13 @@
       "when": 1796551123002,
       "tag": "0076_engagement_defaults_explicit_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796727169367,
+      "tag": "0077_project_classifications",
+      "breakpoints": true
     }
   ]
 }
