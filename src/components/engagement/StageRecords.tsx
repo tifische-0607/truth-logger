@@ -1,0 +1,239 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Download, FileText, Loader2, Paperclip, Pencil, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
+
+import { supabase } from "@/integrations/supabase/client";
+import { Section } from "@/components/engagement/ui";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { sha256Hex } from "@/lib/engagement-outputs";
+import { formatBytes, formatDateTime } from "@/lib/format";
+import { errorMessage } from "@/lib/portal-access";
+import {
+  STAGE_DOC_FIELDS,
+  STAGE_FILE_BUCKET,
+  documentedStagesFor,
+  stageFilePath,
+  stageFileProblem,
+  stageNotesSchema,
+  type DocumentedStage,
+  type StageNotes,
+} from "@/lib/project-stage-docs";
+import { PROJECT_STAGES, stageOf } from "@/lib/project-stage";
+import type { Workspace } from "@/lib/projects";
+
+type NoteRow = { stage: string; summary: string; detail: string; notes: string; updated_by: string | null; updated_at: string };
+type FileRow = {
+  id: string; stage: string; file_name: string; storage_path: string; sha256: string; size_bytes: number;
+  uploaded_by: string | null; uploaded_at: string; removed_at: string | null;
+};
+
+const EDIT_ROLES = ["owner", "engagement_lead", "lead_analyst", "analyst", "collection_operator", "evidence_officer", "data_steward", "management"];
+
+/** Editable Concept and Proposal documentation with attached files. The database decides who may save. */
+export function StageRecords({ ws }: { ws: Workspace }) {
+  const projectId = ws.project.id;
+  const key = ["stage-docs", projectId];
+  const docs = useQuery({
+    queryKey: key,
+    queryFn: async () => {
+      const [notes, files] = await Promise.all([
+        supabase.from("project_stage_notes").select("stage,summary,detail,notes,updated_by,updated_at").eq("project_id", projectId),
+        supabase.from("project_stage_files").select("id,stage,file_name,storage_path,sha256,size_bytes,uploaded_by,uploaded_at,removed_at").eq("project_id", projectId).order("uploaded_at"),
+      ]);
+      if (notes.error) throw notes.error;
+      if (files.error) throw files.error;
+      return { notes: notes.data as NoteRow[], files: files.data as FileRow[] };
+    },
+  });
+  const canEdit = ws.has(...EDIT_ROLES) || ws.role === "management";
+  const stages = documentedStagesFor(stageOf(ws.project.stage));
+  return (
+    <>
+      {docs.error ? <p role="alert" className="bg-failed text-failed-foreground rounded-md p-3 text-sm">{errorMessage(docs.error)}</p> : null}
+      {stages.map((stage) => (
+        <StageRecord
+          key={stage}
+          projectId={projectId}
+          stage={stage}
+          loading={docs.isPending}
+          note={docs.data?.notes.find((n) => n.stage === stage) ?? null}
+          files={(docs.data?.files ?? []).filter((f) => f.stage === stage)}
+          canEdit={canEdit}
+          queryKey={key}
+        />
+      ))}
+    </>
+  );
+}
+
+function StageRecord({ projectId, stage, note, files, canEdit, loading, queryKey }: {
+  projectId: string; stage: DocumentedStage; note: NoteRow | null; files: FileRow[]; canEdit: boolean; loading: boolean; queryKey: string[];
+}) {
+  const qc = useQueryClient();
+  const labels = STAGE_DOC_FIELDS[stage];
+  const blurb = PROJECT_STAGES.find((s) => s.id === stage)?.blurb;
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<StageNotes>({ summary: "", detail: "", notes: "" });
+  const fileInput = useRef<HTMLInputElement>(null);
+  const refresh = () => qc.invalidateQueries({ queryKey });
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const values = stageNotesSchema.parse(form);
+      const { error } = await supabase.from("project_stage_notes").upsert({ project_id: projectId, stage, ...values }, { onConflict: "project_id,stage" });
+      if (error) throw error;
+    },
+    onSuccess: async () => { await refresh(); setEditing(false); toast.success(`${labels.title} saved`); },
+  });
+
+  const attach = useMutation({
+    mutationFn: async (list: File[]) => {
+      let added = 0;
+      for (const file of list) {
+        const problem = stageFileProblem(file);
+        if (problem) throw new Error(`${file.name}: ${problem}`);
+        const sha = await sha256Hex(await file.arrayBuffer());
+        if (files.some((f) => f.sha256 === sha && !f.removed_at)) throw new Error(`${file.name}: this exact file is already attached to ${labels.title}.`);
+        const path = stageFilePath(projectId, stage, sha, file.name);
+        const up = await supabase.storage.from(STAGE_FILE_BUCKET).upload(path, file, { upsert: false, contentType: file.type || "application/octet-stream" });
+        if (up.error && !/exists/i.test(up.error.message)) throw new Error(`${file.name}: ${up.error.message}`);
+        const { error } = await supabase.from("project_stage_files").insert({
+          project_id: projectId, stage, file_name: file.name.slice(0, 255), storage_path: path, sha256: sha, size_bytes: file.size, mime_type: file.type || null,
+        });
+        if (error) throw new Error(`${file.name}: ${error.code === "23505" ? "this exact file was attached here before; it cannot be attached again under the same name." : error.message}`);
+        added += 1;
+      }
+      return added;
+    },
+    onSuccess: (n) => toast.success(n === 1 ? "File attached" : `${n} files attached`),
+    onError: (e) => toast.error(errorMessage(e), { duration: 12000 }),
+    onSettled: async () => { if (fileInput.current) fileInput.current.value = ""; await refresh(); },
+  });
+
+  const remove = useMutation({
+    mutationFn: async (f: FileRow) => {
+      const { data, error } = await supabase.from("project_stage_files").update({ removed_at: new Date().toISOString() }).eq("id", f.id).select("id").maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("You are not permitted to remove this file.");
+    },
+    onSuccess: async () => { await refresh(); toast.success("File marked as removed"); },
+    onError: (e) => toast.error(errorMessage(e), { duration: 12000 }),
+  });
+
+  const download = async (f: FileRow) => {
+    const { data, error } = await supabase.storage.from(STAGE_FILE_BUCKET).download(f.storage_path);
+    if (error || !data) { toast.error(error?.message ?? "Could not open the file."); return; }
+    if ((await sha256Hex(await data.arrayBuffer())) !== f.sha256) { toast.error("Blocked: this file's SHA-256 does not match the record."); return; }
+    const url = URL.createObjectURL(data);
+    const a = document.createElement("a"); a.href = url; a.download = f.file_name; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const startEdit = () => { setForm({ summary: note?.summary ?? "", detail: note?.detail ?? "", notes: note?.notes ?? "" }); save.reset(); setEditing(true); };
+  const fields: Array<{ id: keyof StageNotes; label: string }> = [
+    { id: "summary", label: labels.summary }, { id: "detail", label: labels.detail }, { id: "notes", label: labels.notes },
+  ];
+  const live = files.filter((f) => !f.removed_at);
+  const removed = files.length - live.length;
+  const sectionId = `stage-record-${stage}`;
+
+  return (
+    <Section
+      id={sectionId}
+      title={`${labels.title} documentation`}
+      hint={blurb}
+      actions={canEdit && !editing ? (
+        <Button variant="outline" className="min-h-11" onClick={startEdit} aria-label={`Edit ${labels.title}`}>
+          <Pencil className="size-4" /> Edit
+        </Button>
+      ) : null}
+    >
+      <div className="space-y-6">
+        {editing ? (
+          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+            {fields.map((f) => (
+              <div key={f.id} className="grid gap-1.5">
+                <Label htmlFor={`${sectionId}-${f.id}`}>{f.label}</Label>
+                <Textarea id={`${sectionId}-${f.id}`} rows={4} maxLength={20000} value={form[f.id]} onChange={(e) => setForm((v) => ({ ...v, [f.id]: e.target.value }))} />
+              </div>
+            ))}
+            {save.error ? <p role="alert" className="bg-failed text-failed-foreground rounded-md p-3 text-sm">{errorMessage(save.error)}</p> : null}
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" className="min-h-11" disabled={save.isPending}>
+                {save.isPending ? <Loader2 className="size-4 animate-spin" /> : null} Save {labels.title}
+              </Button>
+              <Button type="button" variant="outline" className="min-h-11" disabled={save.isPending} onClick={() => setEditing(false)}>Cancel</Button>
+            </div>
+          </form>
+        ) : (
+          <dl className="grid gap-4">
+            {fields.map((f) => (
+              <div key={f.id}>
+                <dt className="text-muted-foreground text-xs font-medium uppercase tracking-wide">{f.label}</dt>
+                <dd className="mt-1 text-sm whitespace-pre-wrap break-words">
+                  {note?.[f.id] ? note[f.id] : <span className="text-muted-foreground">{loading ? "Loading…" : "Not recorded yet"}</span>}
+                </dd>
+              </div>
+            ))}
+            {note ? <p className="text-muted-foreground text-xs">Last saved {formatDateTime(note.updated_at)}</p> : null}
+          </dl>
+        )}
+
+        <div className="space-y-3 border-t pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold">Files ({live.length})</h3>
+            {canEdit ? (
+              <>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  multiple
+                  className="sr-only"
+                  aria-label={`Attach files to ${labels.title}`}
+                  onChange={(e) => { const list = Array.from(e.target.files ?? []); if (list.length) attach.mutate(list); }}
+                />
+                <Button variant="outline" className="min-h-11" disabled={attach.isPending} onClick={() => fileInput.current?.click()}>
+                  {attach.isPending ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />} Attach files
+                </Button>
+              </>
+            ) : null}
+          </div>
+          {live.length ? (
+            <ul className="divide-y rounded-lg border">
+              {live.map((f) => (
+                <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <FileText className="text-muted-foreground mt-0.5 size-5 shrink-0" aria-hidden />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium break-all">{f.file_name}</p>
+                      <p className="text-muted-foreground text-xs">{formatBytes(f.size_bytes)} · attached {formatDateTime(f.uploaded_at)}</p>
+                      <p className="text-muted-foreground font-mono text-xs break-all">SHA-256 {f.sha256}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" className="min-h-11" onClick={() => void download(f)} aria-label={`Download ${f.file_name}`}>
+                      <Download className="size-4" /> Download
+                    </Button>
+                    {canEdit ? (
+                      <Button variant="outline" className="min-h-11" disabled={remove.isPending} onClick={() => remove.mutate(f)} aria-label={`Remove ${f.file_name}`}>
+                        <Trash2 className="size-4" /> Remove
+                      </Button>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground text-sm">No files attached yet.</p>
+          )}
+          <p className="text-muted-foreground text-xs">
+            Up to 50 MB each. Files are kept privately and never overwritten{removed ? `; ${removed} removed file${removed === 1 ? " is" : "s are"} kept on record` : ""}.
+          </p>
+        </div>
+      </div>
+    </Section>
+  );
+}

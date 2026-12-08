@@ -42,3 +42,4 @@
 - Connectors (U13/U10): connectors marked requires_certification can neither activate nor have captures inserted until certified for the current version, configured by the device and approved against the signed brief; manual browser captures use the same guards and the database sets vault-write verification itself.
 - Executive agent (U14): the agent's only portal write is the service-role log; its read scope is exec_scope (granted list narrowed by live access), so access changes take effect immediately.
 - Access levels: account_access (trigger-synced) plus access_menu() decide menus/route guards; account changes only via access_*/account_* functions.
+- Concept/Proposal papers: project_stage_* tables + private project-stage-files bucket; not evidence, so kept off evidence paths.

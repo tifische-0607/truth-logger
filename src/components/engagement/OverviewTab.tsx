@@ -36,6 +36,7 @@ import {
 import { cn } from "@/lib/utils";
 import { TurnaroundCard } from "@/components/engagement/TurnaroundCard";
 import { StagePanel } from "@/components/engagement/StagePanel";
+import { StageRecords } from "@/components/engagement/StageRecords";
 import { PROJECT_STAGES, stageName, stageOf } from "@/lib/project-stage";
 
 type TabId = "brief" | "discovery" | "intake" | "plan" | "success" | "gates" | "release" | "design" | "reading" | "evidence" | "reports";
@@ -446,6 +447,7 @@ export function OverviewTab({ ws }: { ws: Workspace }) {
     <div className="space-y-6">
       <PhaseStrip ws={ws} />
       <StagePanel ws={ws} />
+      <StageRecords ws={ws} />
       {stageOf(ws.project.stage) === "brief" ? <TurnaroundCard ws={ws} /> : null}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

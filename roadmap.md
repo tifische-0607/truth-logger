@@ -180,3 +180,5 @@
 
 - [x] 2026-12-08 — Concept and Proposal stages ahead of phase 0 Brief (new projects start at Concept, existing stay at Brief); client state Lead / Prospect / Engaged / Secured / Lost / Deferred.
   Migration 0079: gates refused before Brief; no move back once a gate is signed; phase clock runs only at Brief. SQL: tests/sql/project_stage_client_state_test.sql.
+- [x] 2026-12-08 — Concept and Proposal documentation on the engagement Overview: editable notes per stage and attached files (private, hash-checked on download, removal keeps the record).
+  Migration 0080; private storage area `project-stage-files` (50 MB per file). SQL: tests/sql/project_stage_documentation_test.sql.

@@ -5172,6 +5172,102 @@ export type Database = {
           },
         ]
       }
+      project_stage_files: {
+        Row: {
+          description: string
+          file_name: string
+          id: string
+          mime_type: string | null
+          project_id: string
+          removed_at: string | null
+          removed_by: string | null
+          sha256: string
+          size_bytes: number
+          stage: string
+          storage_path: string
+          uploaded_at: string
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          description?: string
+          file_name: string
+          id?: string
+          mime_type?: string | null
+          project_id: string
+          removed_at?: string | null
+          removed_by?: string | null
+          sha256: string
+          size_bytes: number
+          stage: string
+          storage_path: string
+          uploaded_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          description?: string
+          file_name?: string
+          id?: string
+          mime_type?: string | null
+          project_id?: string
+          removed_at?: string | null
+          removed_by?: string | null
+          sha256?: string
+          size_bytes?: number
+          stage?: string
+          storage_path?: string
+          uploaded_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_stage_files_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_stage_notes: {
+        Row: {
+          detail: string
+          notes: string
+          project_id: string
+          stage: string
+          summary: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          detail?: string
+          notes?: string
+          project_id: string
+          stage: string
+          summary?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          detail?: string
+          notes?: string
+          project_id?: string
+          stage?: string
+          summary?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_stage_notes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_success_measures: {
         Row: {
           amendment_id: string | null
@@ -8824,6 +8920,11 @@ export type Database = {
       }
       staff_claim_invitation: { Args: { h: string }; Returns: Json }
       staff_invitation_info: { Args: { h: string }; Returns: Json }
+      stage_docs_can_edit: {
+        Args: { _project: string; _user: string }
+        Returns: boolean
+      }
+      stage_file_project: { Args: { _path: string }; Returns: string }
       statements_ok: { Args: { _s: Json }; Returns: boolean }
       u1_holds_seat: {
         Args: { expires: string; status: string }
